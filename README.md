@@ -79,7 +79,7 @@ Referencia completa en [`docs/components.md`](docs/components.md) y
 ## Desarrollo
 
 ```bash
-D="docker run --rm -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:22-alpine"
+D="docker run --rm --memory=1g -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:26-alpine"
 
 $D npm install
 $D npm run typecheck    # el gate del repo

@@ -28,7 +28,7 @@ Docker build, with no credentials. Nothing sensitive lives here.
 Everything runs in Docker; there is no local node toolchain.
 
 ```bash
-D="docker run --rm -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:22-alpine"
+D="docker run --rm --memory=1g -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:26-alpine"
 
 $D npm install
 $D npm run typecheck    # tsc --noEmit — the gate

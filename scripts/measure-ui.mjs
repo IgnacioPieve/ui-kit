@@ -21,7 +21,7 @@
 //     --entrypoint /headless-shell/headless-shell chromedp/headless-shell \
 //     --no-sandbox --disable-gpu --hide-scrollbars \
 //     --remote-debugging-address=0.0.0.0 --remote-debugging-port=9222
-//   docker run --rm --network host -v "$PWD":/w -w /w node:22-alpine \
+//   docker run --rm --network host -v "$PWD":/w -w /w node:26-alpine \
 //     node scripts/measure-ui.mjs [app ...] [--width 390] [--out shots]
 //   docker rm -f cdp
 //

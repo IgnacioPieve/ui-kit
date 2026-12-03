@@ -12,7 +12,7 @@ contenedores**, igual que en las apps.
 Para no repetir el comando largo, conviene definirlo una vez por sesión:
 
 ```bash
-D="docker run --rm -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:22-alpine"
+D="docker run --rm --memory=1g -v $PWD:/app -w /app -e HOME=/tmp --user $(id -u):$(id -g) node:26-alpine"
 ```
 
 ## Puesta en marcha
@@ -73,7 +73,7 @@ horizontal** (nombrando los elementos más profundos que se salen) o si hay un
 **campo de menos de 16px**, que iOS agranda y no vuelve a achicar. Deja una
 captura de página completa de cada una en `shots/`.
 
-No tiene dependencias: Node 22 trae `fetch` y `WebSocket`, y Chrome corre en
+No tiene dependencias: Node 26 trae `fetch` y `WebSocket`, y Chrome corre en
 otro contenedor. Con las apps levantadas:
 
 ```bash
@@ -82,7 +82,7 @@ docker run -d --name cdp --network host --shm-size=1g \
   --no-sandbox --disable-gpu --hide-scrollbars \
   --remote-debugging-address=0.0.0.0 --remote-debugging-port=9222
 docker run --rm --network host -v "$PWD":/w -w /w --user "$(id -u):$(id -g)" \
-  node:22-alpine node scripts/measure-ui.mjs            # o: ... groceries health
+  node:26-alpine node scripts/measure-ui.mjs            # o: ... groceries health
 docker rm -f cdp
 ```
 
@@ -113,7 +113,7 @@ Sale con 1 si alguna pantalla falla. En una captura de página completa, un pie
 
    cd <app>/frontend
    docker run --rm -v "$PWD:/app" -w /app -e HOME=/tmp --user "$(id -u):$(id -g)" \
-     node:22-alpine npm install --package-lock-only
+     node:26-alpine npm install --package-lock-only
    cd .. && docker compose build frontend
    ```
 
