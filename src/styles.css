@@ -291,12 +291,6 @@ nav[aria-label] a[aria-current="page"] {
   color: hsl(var(--primary));
 }
 
-.app-canvas {
-  background-image: linear-gradient(155deg, hsl(var(--primary) / 0.055), transparent 65%);
-  background-size: 100% 22rem;
-  background-repeat: no-repeat;
-}
-
 .app-canvas table {
   font-variant-numeric: tabular-nums;
 }
