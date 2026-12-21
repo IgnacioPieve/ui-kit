@@ -32,7 +32,6 @@ export interface AppShellProps {
   nav?: ReactNode;
   /** Botones de la derecha del header (tema, backup, etc.). */
   actions?: ReactNode;
-  masthead?: { title: string; illustration: ReactNode };
   children: ReactNode;
   /** Clases extra para el `<main>`. */
   className?: string;
@@ -42,7 +41,6 @@ export function AppShell({
   brand,
   nav,
   actions,
-  masthead,
   children,
   className,
 }: AppShellProps) {
@@ -88,11 +86,11 @@ export function AppShell({
         className="app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur"
       >
         <div className="container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2">
-          <div className="shell-brand order-1 mr-auto flex min-w-0 items-center">
+          <div className="order-1 mr-auto flex min-w-0 items-center">
             {brand}
           </div>
           {actions && (
-            <div className="shell-actions order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3">
+            <div className="order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3">
               {actions}
             </div>
           )}
@@ -117,12 +115,6 @@ export function AppShell({
           className,
         )}
       >
-        {masthead && (
-          <section className="workspace-cover">
-            <h1>{masthead.title}</h1>
-            <div aria-hidden="true" className="cover-art">{masthead.illustration}</div>
-          </section>
-        )}
         {children}
       </main>
     </div>

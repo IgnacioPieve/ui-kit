@@ -674,7 +674,6 @@ function AppShell({
   brand,
   nav,
   actions,
-  masthead,
   children,
   className
 }) {
@@ -719,8 +718,8 @@ function AppShell({
         ref: headerRef,
         className: "app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur",
         children: /* @__PURE__ */ jsxs("div", { className: "container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2", children: [
-          /* @__PURE__ */ jsx("div", { className: "shell-brand order-1 mr-auto flex min-w-0 items-center", children: brand }),
-          actions && /* @__PURE__ */ jsx("div", { className: "shell-actions order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3", children: actions }),
+          /* @__PURE__ */ jsx("div", { className: "order-1 mr-auto flex min-w-0 items-center", children: brand }),
+          actions && /* @__PURE__ */ jsx("div", { className: "order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3", children: actions }),
           nav && // El `-mx-4 px-4` es el padding del container: en el teléfono deja
           // que los links scrolleen de borde a borde en vez de cortarse
           // contra un margen.
@@ -735,7 +734,7 @@ function AppShell({
         ] })
       }
     ),
-    /* @__PURE__ */ jsxs(
+    /* @__PURE__ */ jsx(
       "main",
       {
         id: "main-content",
@@ -744,13 +743,7 @@ function AppShell({
           "container min-w-0 py-4 outline-none sm:py-8 md:py-10",
           className
         ),
-        children: [
-          masthead && /* @__PURE__ */ jsxs("section", { className: "workspace-cover", children: [
-            /* @__PURE__ */ jsx("h1", { children: masthead.title }),
-            /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "cover-art", children: masthead.illustration })
-          ] }),
-          children
-        ]
+        children
       }
     )
   ] });
