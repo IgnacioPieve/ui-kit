@@ -45,6 +45,11 @@ const APPS = {
     routes: ["/", "/gastos", "/resumen", "/categorias"],
     follow: [],
   },
+  tasks: {
+    port: 30900,
+    routes: ["/", "/hoy", "/programados", "/todos", "/ajustes", "/?r=2"],
+    follow: ["/listas/"],
+  },
 };
 const THEMES = ["light", "dark"];
 

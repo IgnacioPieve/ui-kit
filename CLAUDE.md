@@ -54,7 +54,7 @@ overflow or a field under 16px (how to run it: `docs/development.md`, or the
 | `src/hooks/`, `src/lib/` | Hooks and framework-agnostic helpers. |
 | `src/labels.ts` | Default Spanish strings for kit-internal text. |
 | `dist/` | Committed build output. **Never edited by hand.** |
-| `scripts/measure-ui.mjs` | Measures the six apps at phone width over CDP. Not shipped to the apps' bundles. |
+| `scripts/measure-ui.mjs` | Measures the apps at phone width over CDP. Not shipped to the apps' bundles. |
 
 Apps import it *before* their own `index.css`; every rule in `styles.css` is
 class-scoped so it still beats Tailwind's preflight, which is injected
