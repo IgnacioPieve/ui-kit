@@ -286,8 +286,8 @@ input[type="date"]::-webkit-date-and-time-value {
 
 /* Active navigation stays distinct from secondary actions. */
 nav[aria-label] a[aria-current="page"] {
-  background: hsl(var(--primary) / 0.1);
-  box-shadow: inset 0 -2px hsl(var(--primary));
+  background: hsl(var(--primary) / 0.13);
+  font-weight: 650;
   color: hsl(var(--primary));
 }
 
