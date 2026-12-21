@@ -49,7 +49,7 @@ export function PageHeader({
       {(title || status) && (
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {title && (
-            <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight">
+            <h1 className="min-w-0 truncate text-xl sm:text-2xl font-semibold tracking-tight">
               {title}
             </h1>
           )}

@@ -11,7 +11,7 @@ import { ClassValue } from 'clsx';
 export { toast } from 'sonner';
 
 declare const buttonVariants: (props?: ({
-    variant?: "default" | "ghost" | "destructive" | "outline" | "secondary" | "link" | null | undefined;
+    variant?: "default" | "ghost" | "link" | "destructive" | "outline" | "secondary" | null | undefined;
     size?: "default" | "sm" | "lg" | "icon" | "icon-sm" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
@@ -81,7 +81,7 @@ declare const CardContent: React.ForwardRefExoticComponent<React.HTMLAttributes<
 declare const CardFooter: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;
 
 declare const badgeVariants: (props?: ({
-    variant?: "default" | "destructive" | "outline" | "primary" | "success" | "warning" | null | undefined;
+    variant?: "default" | "primary" | "success" | "warning" | "destructive" | "outline" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {
 }

@@ -18,8 +18,8 @@ export function SectionHeading({
   className,
 }: SectionHeadingProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-2", className)}>
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+    <div className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
+      <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
         {icon && <span aria-hidden>{icon}</span>}
         {children}
       </h3>
@@ -38,7 +38,7 @@ export function MonthHeading({ children, className }: MonthHeadingProps) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <h2 className="text-sm font-semibold text-muted-foreground">{children}</h2>
-      <div className="h-px flex-1 bg-border" />
+      <div className="h-px flex-1 bg-gradient-to-r from-primary/40 to-border" />
     </div>
   );
 }

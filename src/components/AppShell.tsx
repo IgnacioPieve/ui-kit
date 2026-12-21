@@ -14,10 +14,10 @@ export function AppBrand({ icon: Icon, title, className }: AppBrandProps) {
     <span
       className={cn("flex min-w-0 items-center gap-2 font-semibold", className)}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
         <Icon className="h-5 w-5" />
       </span>
-      <span className="truncate text-lg tracking-tight">{title}</span>
+      <span className="truncate text-xl tracking-tight">{title}</span>
     </span>
   );
 }
@@ -74,7 +74,7 @@ export function AppShell({
     return () => observer.disconnect();
   }, []);
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="app-canvas min-h-dvh bg-background">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -83,7 +83,7 @@ export function AppShell({
       </a>
       <header
         ref={headerRef}
-        className="app-header sticky top-0 z-30 border-b bg-card/95 shadow-sm backdrop-blur"
+        className="app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur"
       >
         <div className="container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2">
           <div className="order-1 mr-auto flex min-w-0 items-center">
@@ -111,7 +111,7 @@ export function AppShell({
         id="main-content"
         tabIndex={-1}
         className={cn(
-          "container min-w-0 py-4 outline-none sm:py-6 md:py-8",
+          "container min-w-0 py-4 outline-none sm:py-8 md:py-10",
           className,
         )}
       >

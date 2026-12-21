@@ -28,7 +28,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <Comp
         ref={ref}
         className={cn(
-          "rounded-xl border bg-card text-card-foreground shadow-sm",
+          "rounded-2xl border bg-card text-card-foreground shadow-[0_2px_6px_hsl(var(--foreground)/0.04)]",
           interactive &&
             "block cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className

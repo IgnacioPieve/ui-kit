@@ -231,7 +231,7 @@ var Card = React12__namespace.forwardRef(
       {
         ref,
         className: cn(
-          "rounded-xl border bg-card text-card-foreground shadow-sm",
+          "rounded-2xl border bg-card text-card-foreground shadow-[0_2px_6px_hsl(var(--foreground)/0.04)]",
           interactive && "block cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className
         ),
@@ -692,8 +692,8 @@ function AppBrand({ icon: Icon, title, className }) {
     {
       className: cn("flex min-w-0 items-center gap-2 font-semibold", className),
       children: [
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "h-5 w-5" }) }),
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-lg tracking-tight", children: title })
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "h-5 w-5" }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-xl tracking-tight", children: title })
       ]
     }
   );
@@ -731,7 +731,7 @@ function AppShell({
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "min-h-dvh bg-background", children: [
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "app-canvas min-h-dvh bg-background", children: [
     /* @__PURE__ */ jsxRuntime.jsx(
       "a",
       {
@@ -744,7 +744,7 @@ function AppShell({
       "header",
       {
         ref: headerRef,
-        className: "app-header sticky top-0 z-30 border-b bg-card/95 shadow-sm backdrop-blur",
+        className: "app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur",
         children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2", children: [
           /* @__PURE__ */ jsxRuntime.jsx("div", { className: "order-1 mr-auto flex min-w-0 items-center", children: brand }),
           actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3", children: actions }),
@@ -768,7 +768,7 @@ function AppShell({
         id: "main-content",
         tabIndex: -1,
         className: cn(
-          "container min-w-0 py-4 outline-none sm:py-6 md:py-8",
+          "container min-w-0 py-4 outline-none sm:py-8 md:py-10",
           className
         ),
         children
@@ -1004,9 +1004,9 @@ function EmptyState({
         className
       ),
       children: [
-        Icon && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { "aria-hidden": true, className: "h-6 w-6 text-muted-foreground" }) }),
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-medium", children: title }),
-        description && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1 text-sm text-muted-foreground", children: description }),
+        Icon && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { "aria-hidden": true, className: "h-6 w-6 text-primary" }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-lg font-semibold tracking-tight", children: title }),
+        description && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1 max-w-prose text-sm text-muted-foreground", children: description }),
         action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "mt-4", children: action })
       ]
     }
@@ -1022,7 +1022,7 @@ function PageHeader({
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex flex-wrap items-center gap-x-3 gap-y-2", className), children: [
     back,
     (title || status) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-1 items-center gap-3", children: [
-      title && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "min-w-0 truncate text-lg font-semibold tracking-tight", children: title }),
+      title && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "min-w-0 truncate text-xl sm:text-2xl font-semibold tracking-tight", children: title }),
       status
     ] }),
     actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "ml-auto flex flex-wrap items-center justify-end gap-2", children: actions })
@@ -1888,8 +1888,8 @@ function SectionHeading({
   actions,
   className
 }) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center justify-between gap-2", className), children: [
-    /* @__PURE__ */ jsxRuntime.jsxs("h3", { className: "flex items-center gap-2 text-sm font-semibold text-muted-foreground", children: [
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-2", className), children: [
+    /* @__PURE__ */ jsxRuntime.jsxs("h3", { className: "flex items-center gap-2 text-base font-semibold text-foreground", children: [
       icon && /* @__PURE__ */ jsxRuntime.jsx("span", { "aria-hidden": true, children: icon }),
       children
     ] }),
@@ -1899,7 +1899,7 @@ function SectionHeading({
 function MonthHeading({ children, className }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center gap-3", className), children: [
     /* @__PURE__ */ jsxRuntime.jsx("h2", { className: "text-sm font-semibold text-muted-foreground", children }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "h-px flex-1 bg-border" })
+    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "h-px flex-1 bg-gradient-to-r from-primary/40 to-border" })
   ] });
 }
 function InfiniteScrollTrigger({
