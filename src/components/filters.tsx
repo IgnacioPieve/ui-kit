@@ -71,12 +71,12 @@ export function FilterToolbar({
   return (
     <div
       className={cn(
-        "space-y-3 rounded-xl border bg-card p-3 sm:p-4",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3",
         className,
       )}
     >
       {(search || action) && (
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="flex w-full min-w-0 items-center gap-2">
           {search}
           {action && <div className="shrink-0">{action}</div>}
         </div>
@@ -87,7 +87,7 @@ export function FilterToolbar({
       )}
 
       {hasBar && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
           {panel && (
             <Button
               variant={open ? "secondary" : "ghost"}
@@ -132,7 +132,7 @@ export function FilterToolbar({
         // —salvo la que puso tres columnas y la que no puso ninguna—, así que
         // el mismo panel tenía un ritmo distinto en cada una. Acá cada hijo es
         // una celda y el call site solo dice cuáles ocupan las dos.
-        <div className="grid gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2">
+        <div className="grid w-full gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2">
           {panel}
         </div>
       )}
@@ -235,7 +235,7 @@ export function FilterChipGroup<T extends string>({
         // puede alcanzar: la última opción queda cortada contra el borde y no
         // hay gesto que la traiga. Los chips ya son `shrink-0`, así que lo que
         // se mueve es la cápsula y no el texto de adentro.
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-muted p-1",
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1",
         className,
       )}
     >
@@ -250,10 +250,10 @@ export function FilterChipGroup<T extends string>({
             title={option.title}
             onClick={() => onChange(active ? null : option.value)}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active
                 ? cn(
-                    "bg-background shadow-sm",
+                    "bg-card font-semibold",
                     option.activeClassName ?? "text-foreground",
                   )
                 : "text-muted-foreground hover:text-foreground",

@@ -304,3 +304,18 @@ nav[aria-label] a[aria-current="page"] {
 .app-canvas thead {
   background-color: hsl(var(--muted));
 }
+
+/* A continuous surface retains independent focus and selection for each record. */
+.record-list {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+}
+.app-canvas .record-list > * {
+  border: 0;
+  border-radius: 0;
+}
+.app-canvas .record-list > :first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.app-canvas .record-list > :last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.app-canvas .record-list > :only-child { border-radius: var(--radius); }
+.app-canvas .record-list > * + * { border-top: 1px solid hsl(var(--border)); }

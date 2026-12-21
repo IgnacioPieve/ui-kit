@@ -37,8 +37,8 @@ export interface MonthHeadingProps {
 export function MonthHeading({ children, className }: MonthHeadingProps) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <h2 className="text-sm font-semibold text-muted-foreground">{children}</h2>
-      <div className="h-px flex-1 bg-gradient-to-r from-primary/40 to-border" />
+      <h2 className="text-base font-semibold tracking-tight text-foreground">{children}</h2>
+      <div className="h-px flex-1 bg-border" />
     </div>
   );
 }

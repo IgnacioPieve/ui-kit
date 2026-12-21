@@ -83,7 +83,7 @@ export function AppShell({
       </a>
       <header
         ref={headerRef}
-        className="app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur"
+        className="app-header sticky top-0 z-30 border-b bg-card/95 backdrop-blur"
       >
         <div className="container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2">
           <div className="order-1 mr-auto flex min-w-0 items-center">
@@ -111,7 +111,7 @@ export function AppShell({
         id="main-content"
         tabIndex={-1}
         className={cn(
-          "container min-w-0 py-4 outline-none sm:py-8 md:py-10",
+          "container min-w-0 py-4 outline-none sm:py-5 md:py-6",
           className,
         )}
       >

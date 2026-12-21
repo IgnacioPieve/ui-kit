@@ -203,7 +203,7 @@ var Card = React12.forwardRef(
       {
         ref,
         className: cn(
-          "rounded-2xl border bg-card text-card-foreground shadow-[0_2px_6px_hsl(var(--foreground)/0.04)]",
+          "rounded-xl border bg-card text-card-foreground",
           interactive && "block cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className
         ),
@@ -407,7 +407,7 @@ var DialogContent = React12.forwardRef(({ className, children, hideClose, onOpen
         onOpenAutoFocus?.(event);
       },
       className: cn(
-        "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border bg-background p-4 sm:p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2 rounded-lg",
+        "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border bg-card p-4 sm:p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2 rounded-lg",
         className
       ),
       ...props,
@@ -716,7 +716,7 @@ function AppShell({
       "header",
       {
         ref: headerRef,
-        className: "app-header sticky top-0 z-30 border-b border-t-[3px] border-t-primary bg-card/95 backdrop-blur",
+        className: "app-header sticky top-0 z-30 border-b bg-card/95 backdrop-blur",
         children: /* @__PURE__ */ jsxs("div", { className: "container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2", children: [
           /* @__PURE__ */ jsx("div", { className: "order-1 mr-auto flex min-w-0 items-center", children: brand }),
           actions && /* @__PURE__ */ jsx("div", { className: "order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3", children: actions }),
@@ -740,7 +740,7 @@ function AppShell({
         id: "main-content",
         tabIndex: -1,
         className: cn(
-          "container min-w-0 py-4 outline-none sm:py-8 md:py-10",
+          "container min-w-0 py-4 outline-none sm:py-5 md:py-6",
           className
         ),
         children
@@ -1084,16 +1084,16 @@ function FilterToolbar({
     "div",
     {
       className: cn(
-        "space-y-3 rounded-xl border bg-card p-3 sm:p-4",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3",
         className
       ),
       children: [
-        (search || action) && /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2 sm:gap-3", children: [
+        (search || action) && /* @__PURE__ */ jsxs("div", { className: "flex w-full min-w-0 items-center gap-2", children: [
           search,
           action && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
         ] }),
         children && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-2", children }),
-        hasBar && /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
+        hasBar && /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-auto flex-wrap items-center gap-2", children: [
           panel && /* @__PURE__ */ jsxs(
             Button,
             {
@@ -1134,7 +1134,7 @@ function FilterToolbar({
         // —salvo la que puso tres columnas y la que no puso ninguna—, así que
         // el mismo panel tenía un ritmo distinto en cada una. Acá cada hijo es
         // una celda y el call site solo dice cuáles ocupan las dos.
-        /* @__PURE__ */ jsx("div", { className: "grid gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2", children: panel })
+        /* @__PURE__ */ jsx("div", { className: "grid w-full gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2", children: panel })
       ]
     }
   );
@@ -1184,7 +1184,7 @@ function FilterChipGroup({
         // puede alcanzar: la última opción queda cortada contra el borde y no
         // hay gesto que la traiga. Los chips ya son `shrink-0`, así que lo que
         // se mueve es la cápsula y no el texto de adentro.
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-muted p-1",
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1",
         className
       ),
       children: options.map((option) => {
@@ -1198,9 +1198,9 @@ function FilterChipGroup({
             title: option.title,
             onClick: () => onChange(active ? null : option.value),
             className: cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active ? cn(
-                "bg-background shadow-sm",
+                "bg-card font-semibold",
                 option.activeClassName ?? "text-foreground"
               ) : "text-muted-foreground hover:text-foreground"
             ),
@@ -1870,8 +1870,8 @@ function SectionHeading({
 }
 function MonthHeading({ children, className }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-3", className), children: [
-    /* @__PURE__ */ jsx("h2", { className: "text-sm font-semibold text-muted-foreground", children }),
-    /* @__PURE__ */ jsx("div", { className: "h-px flex-1 bg-gradient-to-r from-primary/40 to-border" })
+    /* @__PURE__ */ jsx("h2", { className: "text-base font-semibold tracking-tight text-foreground", children }),
+    /* @__PURE__ */ jsx("div", { className: "h-px flex-1 bg-border" })
   ] });
 }
 function InfiniteScrollTrigger({
