@@ -83,7 +83,7 @@ export function FilterToolbar({
       )}
 
       {children && (
-        <div className="flex flex-wrap items-center gap-2">{children}</div>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{children}</div>
       )}
 
       {hasBar && (

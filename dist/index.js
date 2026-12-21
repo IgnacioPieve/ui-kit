@@ -1092,7 +1092,7 @@ function FilterToolbar({
           search,
           action && /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action })
         ] }),
-        children && /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-2", children }),
+        children && /* @__PURE__ */ jsx("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", children }),
         hasBar && /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-auto flex-wrap items-center gap-2", children: [
           panel && /* @__PURE__ */ jsxs(
             Button,

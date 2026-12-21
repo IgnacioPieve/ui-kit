@@ -1120,7 +1120,7 @@ function FilterToolbar({
           search,
           action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "shrink-0", children: action })
         ] }),
-        children && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex flex-wrap items-center gap-2", children }),
+        children && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", children }),
         hasBar && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-auto flex-wrap items-center gap-2", children: [
           panel && /* @__PURE__ */ jsxRuntime.jsxs(
             Button,
