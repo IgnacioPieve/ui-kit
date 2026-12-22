@@ -67,7 +67,7 @@ usar `grep -F` con la forma literal.
 ### Medir las apps en un teléfono
 
 Un estilo no aplica porque el archivo lo diga. `scripts/measure-ui.mjs` abre
-cada pantalla de lista de las seis apps —y la primera de detalle a la que
+cada pantalla de lista de las ocho apps —y la primera de detalle a la que
 enlaza— a 390px, en tema claro y oscuro, y falla si la página **desborda en
 horizontal** (nombrando los elementos más profundos que se salen) o si hay un
 **campo de menos de 16px**, que iOS agranda y no vuelve a achicar. Deja una
@@ -104,7 +104,7 @@ Sale con 1 si alguna pantalla falla. En una captura de página completa, un pie
    git tag v0.1.1 && git push --follow-tags
    ```
 
-5. En **las seis** apps, apuntar la dependencia al tag nuevo, regenerar el
+5. En **las ocho** apps, apuntar la dependencia al tag nuevo, regenerar el
    lock y reconstruir (de a una: el host tiene 3.9 GB y ningún swap):
 
    ```bash
@@ -127,7 +127,7 @@ Sale con 1 si alguna pantalla falla. En una captura de página completa, un pie
 Las apps apuntan a un **tag**, nunca a `main`, para que un `npm install` no
 cambie la UI sin querer.
 
-**El mismo día, las seis.** Un release que llega a dos de seis es como no
+**El mismo día, las ocho.** Un release que llega a dos de ocho es como no
 haberlo hecho: la próxima vez que algo falle en una app sin el arreglo, la
 salida barata va a ser parchearlo ahí — y así fue como cuatro arreglos que
 correspondían al kit terminaron viviendo en los `index.css` de dos apps
@@ -138,7 +138,7 @@ mientras las otras tres seguían con los bugs.
 1. Dependencia en `frontend/package.json`:
 
    ```jsonc
-   "@pieve/ui": "github:IgnacioPieve/ui-kit#v0.1.0"
+   "@pieve/ui": "github:IgnacioPieve/ui-kit#v1.0.0"
    ```
 
 2. `src/main.tsx`, con el import del kit **antes** del CSS propio:
@@ -165,6 +165,10 @@ mientras las otras tres seguían con los bugs.
    @tailwind components;
    @tailwind utilities;
    ```
+
+5. `index.html`: `data-app="<app>"` en `<html>`, `viewport-fit=cover`, y el script
+   que aplica el tema antes de pintar (copiarlo de otra app). El color de la app
+   nueva es un bloque `[data-app]` más en `src/styles.css`.
 
 watchlog sirve como plantilla completa (backend, Docker, nginx, tests, docs).
 
@@ -194,14 +198,10 @@ El repo del kit tiene que ser **público**: el build de Docker lo baja de forma
 anónima y no tiene credenciales. Es seguro que lo sea — acá no hay nada
 sensible, son componentes de UI.
 
-### Pulido visual e iconos de instalación (v0.24.0)
+### Iconos de instalación
 
-AppShell ajusta el espacio vertical por breakpoint y reserva 44px para los
-controles de navegación en dispositivos táctiles. Las tarjetas comparten radio
-xl. El alto real del header sigue disponible en --app-header-height.
-
-Un link apple-touch-icon con data-light-icon y data-dark-icon permite elegir
-el PNG de instalación según prefers-color-scheme. AppShell escucha los cambios
+Un link `apple-touch-icon` con `data-light-icon` y `data-dark-icon` permite elegir
+el PNG de instalación según `prefers-color-scheme`. `AppShell` escucha los cambios
 del sistema, independientemente del tema elegido dentro de la app. Esto no
-controla el icono ya instalado en iOS: su apariencia depende de SpringBoard.
-Los PNG v4 de las seis apps son opacos; mantienen un mismo trazo y escala.
+controla el ícono ya instalado en iOS: su apariencia depende de SpringBoard. Los
+PNG son opacos y comparten trazo y escala.

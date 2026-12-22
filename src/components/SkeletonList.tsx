@@ -8,16 +8,7 @@ export interface SkeletonListProps {
   className?: string;
 }
 
-/**
- * La lista mientras carga: unas filas del alto que van a tener las reales.
- *
- * Cinco pantallas escribían el mismo `Array.from(...).map(<Skeleton />)` con
- * cinco largos y tres separaciones distintas, y tres más mostraban un spinner
- * centrado —que además de verse distinto colapsa el alto de la página y hace
- * saltar todo cuando llegan los datos—.
- *
- * `aria-hidden` porque no hay nada que leer: son cajas grises.
- */
+/** The list while it loads: a few rows, as tall as the real ones will be. */
 export function SkeletonList({ count = 3, className }: SkeletonListProps) {
   return (
     <div className="space-y-3" aria-hidden>

@@ -6,19 +6,13 @@ import { labels } from "../../labels";
 import { DialogOverlay } from "./dialog";
 
 /**
- * Una hoja que sube desde abajo en el teléfono y es un diálogo centrado desde
- * `sm` para arriba.
+ * A sheet that comes up from the bottom on the phone, and is a centred dialog
+ * from `sm` up. Radix underneath: focus is trapped, Escape and tapping outside
+ * close it.
  *
- * Es el mismo `Dialog` de Radix —foco atrapado, Escape, tocar afuera cierra—
- * con otra forma. En el teléfono un diálogo centrado es el peor lugar para una
- * lista: el teclado sube, tapa la mitad de abajo, y lo que queda para elegir es
- * una franja de 150px en el medio. Pegada abajo, la hoja queda a mano del
- * pulgar; con `size="full"` ocupa la pantalla entera, que es lo que necesita
- * un selector con buscador.
- *
- * Las partes arman una columna: `SheetHeader` y `SheetFooter` quedan fijos y
- * `SheetBody` es lo único que scrollea, así un botón de "Crear" o "Guardar" no
- * se va de la pantalla con una lista larga.
+ * Its parts are a column: header and footer stay, `SheetBody` is the only thing
+ * that scrolls. On the phone the header follows the finger, and letting go past
+ * the threshold closes it.
  */
 const Sheet = DialogPrimitive.Root;
 const SheetTrigger = DialogPrimitive.Trigger;
@@ -26,93 +20,116 @@ const SheetClose = DialogPrimitive.Close;
 
 export interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
-  /** `auto`: la altura de su contenido. `full`: toda la pantalla en el teléfono. */
+  /** `auto`: as tall as its content. `full`: the whole screen on the phone. */
   size?: "auto" | "full";
   hideClose?: boolean;
+}
+
+/** Follows a finger that starts on `[data-grab]`. */
+function useDragToClose(close: () => void) {
+  const drag = React.useRef<{ y: number; time: number; moved: number } | null>(null);
+
+  const end = (event: React.PointerEvent<HTMLElement>) => {
+    const start = drag.current;
+    if (!start) return;
+    drag.current = null;
+    const sheet = event.currentTarget;
+    const speed = start.moved / Math.max(1, performance.now() - start.time);
+    if (event.type === "pointerup" && (start.moved > 120 || (start.moved > 30 && speed > 0.6))) {
+      close();
+      return;
+    }
+    sheet.style.transition = "translate 0.32s var(--ease-out)";
+    sheet.style.translate = "";
+  };
+
+  return {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      const target = event.target as HTMLElement;
+      if (event.pointerType === "mouse" || window.innerWidth >= 640) return;
+      if (!target.closest("[data-grab]") || target.closest("button, a, input, textarea, select")) return;
+      drag.current = { y: event.clientY, time: performance.now(), moved: 0 };
+      event.currentTarget.style.transition = "none";
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+      if (!drag.current) return;
+      drag.current.moved = Math.max(0, event.clientY - drag.current.y);
+      event.currentTarget.style.translate = `0 ${drag.current.moved}px`;
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+  };
 }
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   SheetContentProps
->(
-  (
-    { className, children, size = "auto", hideClose, onOpenAutoFocus, ...props },
-    ref,
-  ) => (
+>(({ className, children, size = "auto", hideClose, onOpenAutoFocus, ...props }, ref) => {
+  const closer = React.useRef<HTMLButtonElement>(null);
+  const drag = useDragToClose(() => closer.current?.click());
+  return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
       <DialogPrimitive.Content
         ref={ref}
-        // Igual que `DialogContent`: sin foco automático en el primer campo,
-        // que en el teléfono abría la hoja con el teclado encima. Un campo que
-        // lo quiera lo pide con `autoFocus`.
+        // No automatic focus on the first field: on the phone it opened the sheet
+        // with the keyboard on top. A field that wants it asks with `autoFocus`.
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           const content = event.currentTarget as HTMLElement | null;
-          if (content && !content.contains(document.activeElement))
-            content.focus();
+          if (content && !content.contains(document.activeElement)) content.focus();
           onOpenAutoFocus?.(event);
         }}
+        {...drag}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg duration-200 focus:outline-none",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-          // Teléfono: pegada abajo, sube desde abajo. El padding inferior
-          // respeta la barra de inicio del iPhone.
-          "inset-x-0 bottom-0 border-t px-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-          "data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+          "ui-sheet fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 bg-popover px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground focus:outline-none",
           size === "full"
             ? "top-0 pt-[max(0.75rem,env(safe-area-inset-top))]"
-            : "max-h-[92dvh] rounded-t-2xl pt-3",
-          // Desde `sm`: el diálogo de siempre. El desplazamiento de centrado va
-          // también en la animación: `animate-in` escribe el `transform` entero,
-          // y sin esto la hoja entra media caja corrida (ver Traps).
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border sm:p-6",
-          size === "full" ? "sm:h-[min(40rem,85dvh)]" : "sm:max-h-[85dvh]",
-          "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95",
-          "sm:data-[state=open]:slide-in-from-left-1/2 sm:data-[state=open]:slide-in-from-top-1/2",
-          "sm:data-[state=closed]:slide-out-to-left-1/2 sm:data-[state=closed]:slide-out-to-top-1/2",
+            : "max-h-[92dvh] rounded-t-[1.75rem] pt-2.5",
+          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6",
+          size === "full" ? "sm:h-[min(42rem,88dvh)]" : "sm:max-h-[88dvh]",
           className,
         )}
         {...props}
       >
         {size === "auto" && (
-          <div
-            aria-hidden
-            className="mx-auto -mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden"
-          />
+          <div data-grab aria-hidden className="-mx-5 -mb-3 -mt-2.5 flex shrink-0 touch-none justify-center pb-3 pt-2.5 sm:hidden">
+            <span className="h-[5px] w-10 rounded-full bg-foreground/20" />
+          </div>
         )}
         {children}
-        {!hideClose && (
-          <DialogPrimitive.Close className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-            <X className="h-4 w-4" />
-            <span className="sr-only">{labels.close}</span>
-          </DialogPrimitive.Close>
-        )}
+        <DialogPrimitive.Close
+          ref={closer}
+          className={cn(
+            "press absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground after:absolute after:-inset-1 after:content-[''] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            size === "full" && "top-[max(0.875rem,env(safe-area-inset-top))] sm:top-3.5",
+            hideClose && "hidden",
+          )}
+        >
+          <X className="h-4 w-4" />
+          <span className="sr-only">{labels.close}</span>
+        </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
-  ),
-);
+  );
+});
 SheetContent.displayName = "SheetContent";
 
-const SheetHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex shrink-0 flex-col gap-1 pr-10 text-left", className)}
+    data-grab
+    className={cn("flex shrink-0 touch-none flex-col gap-1 pr-10 text-left sm:touch-auto", className)}
     {...props}
   />
 );
 SheetHeader.displayName = "SheetHeader";
 
-/** Lo único que scrollea. Llega hasta los bordes de la hoja. */
-const SheetBody = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+/** The only part that scrolls. It reaches the edges of the sheet. */
+const SheetBody = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:-mx-6 sm:px-6",
+      "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:-mx-6 sm:px-6",
       className,
     )}
     {...props}
@@ -120,15 +137,9 @@ const SheetBody = ({
 );
 SheetBody.displayName = "SheetBody";
 
-const SheetFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn(
-      "flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-      className,
-    )}
+    className={cn("flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
     {...props}
   />
 );
@@ -140,7 +151,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-tight", className)}
+    className={cn("text-xl font-bold leading-tight tracking-tight", className)}
     {...props}
   />
 ));
@@ -152,7 +163,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-[0.9375rem] leading-snug text-muted-foreground", className)}
     {...props}
   />
 ));

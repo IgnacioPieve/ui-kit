@@ -36,7 +36,7 @@ export function LinkPreview({
     return (
       <div
         className={cn(
-          "flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground",
+          "flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm text-muted-foreground",
           className
         )}
       >
@@ -62,7 +62,7 @@ export function LinkPreview({
         target="_blank"
         rel="noreferrer noopener"
         className={cn(
-          "flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm hover:bg-accent",
+          "flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm hover:bg-accent",
           className
         )}
       >
@@ -79,7 +79,7 @@ export function LinkPreview({
         <iframe
           src={embed}
           title={label}
-          className="aspect-video w-full rounded-md border"
+          className="aspect-video w-full rounded-2xl"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
         />

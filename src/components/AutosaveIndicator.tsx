@@ -29,7 +29,7 @@ export function AutosaveIndicator({
 
   const content = {
     saving: { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, text: savingLabel },
-    saved: { icon: <Check className="h-3.5 w-3.5" />, text: savedLabel },
+    saved: { icon: <Check className="ui-tick h-3.5 w-3.5" data-on="true" strokeWidth={3} />, text: savedLabel },
     error: { icon: <CircleAlert className="h-3.5 w-3.5" />, text: errorLabel },
   }[status];
 
@@ -38,7 +38,7 @@ export function AutosaveIndicator({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex items-center gap-1.5 text-xs",
+        "flex items-center gap-1.5 text-[13px] font-medium",
         status === "error" ? "text-destructive" : "text-muted-foreground",
         className
       )}

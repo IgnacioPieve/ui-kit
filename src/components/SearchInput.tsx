@@ -18,13 +18,7 @@ export interface SearchInputProps {
   autoFocus?: boolean;
 }
 
-/**
- * Buscador con lupa y botón de limpiar.
- *
- * **No trae ancho ni `flex-1`**: cómo se reparte el espacio es una decisión del
- * contenedor, no del campo. Para que ocupe el resto de una fila, `className="flex-1"`
- * en el call site.
- */
+/** Search field. It brings no width: how a row is shared is up to the row. */
 export function SearchInput({
   value,
   onChange,
@@ -36,14 +30,14 @@ export function SearchInput({
 }: SearchInputProps) {
   return (
     <div className={cn("relative", className)}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className={cn("pl-9", clearable && value && "pr-9")}
+        className={cn("rounded-full border-transparent bg-foreground/[0.06] pl-11", clearable && value && "pr-11")}
       />
       {clearable && value && (
         <button
@@ -51,7 +45,7 @@ export function SearchInput({
           onClick={() => onChange("")}
           aria-label={clearLabel}
           title={clearLabel}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-4 w-4" />
         </button>

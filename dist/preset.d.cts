@@ -1,4 +1,3 @@
-import * as tailwindcss_types_config from 'tailwindcss/types/config';
 import { Config } from 'tailwindcss';
 
 /**
@@ -15,13 +14,6 @@ declare const uiContent: string[];
 declare const preset: {
     darkMode: "class";
     theme: {
-        container: {
-            center: true;
-            padding: string;
-            screens: {
-                "2xl": string;
-            };
-        };
         extend: {
             fontFamily: {
                 sans: [string, string, string];
@@ -68,6 +60,10 @@ declare const preset: {
                     DEFAULT: string;
                     foreground: string;
                 };
+                field: {
+                    DEFAULT: string;
+                    ink: string;
+                };
                 chart: {
                     1: string;
                     2: string;
@@ -86,6 +82,14 @@ declare const preset: {
                 lg: string;
                 md: string;
                 sm: string;
+                xl: string;
+                "2xl": string;
+            };
+            boxShadow: {
+                lift: string;
+            };
+            opacity: {
+                12: string;
             };
             keyframes: {
                 "accordion-down": {
@@ -107,12 +111,9 @@ declare const preset: {
             };
         };
     };
-    plugins: ({
+    plugins: {
         handler: () => void;
-    } | {
-        handler: tailwindcss_types_config.PluginCreator;
-        config?: Partial<tailwindcss_types_config.Config>;
-    })[];
+    }[];
 };
 /**
  * Arma el `tailwind.config.ts` de una app: aplica el preset y agrega el

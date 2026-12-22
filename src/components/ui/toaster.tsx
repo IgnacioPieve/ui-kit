@@ -1,13 +1,8 @@
 import { Toaster as SonnerToaster, toast } from "sonner";
 
-/**
- * Toasts de la app. Se monta una vez en el root.
- *
- * `theme="system"` alcanza porque sonner lee la clase `dark` del `<html>`,
- * que es la misma que maneja `useTheme`.
- */
+/** The app's toasts, mounted once at the root. Their skin is in `styles.css`. */
 export function Toaster() {
-  return <SonnerToaster position="top-center" theme="system" richColors />;
+  return <SonnerToaster position="top-center" offset="max(1rem, env(safe-area-inset-top))" />;
 }
 
 export { toast };

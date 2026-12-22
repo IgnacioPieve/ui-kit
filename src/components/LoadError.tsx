@@ -11,7 +11,7 @@ export function LoadError({ onRetry, retrying = false }: LoadErrorProps) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+      className="flex flex-wrap items-center gap-3 ui-rise rounded-2xl bg-destructive/10 p-4"
     >
       <AlertCircle aria-hidden className="h-5 w-5 shrink-0 text-destructive" />
       <p className="min-w-0 flex-1 text-sm">{labels.loadError}</p>

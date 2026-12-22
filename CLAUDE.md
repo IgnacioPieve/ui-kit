@@ -3,14 +3,16 @@
 Guidance for AI agents working in this repo. Keep it short; update it when the
 truth changes. Code is in **English**, UI strings in **Spanish**.
 
-This is the design system consumed by the six sibling apps, which follow a
+This is the design system consumed by the eight sibling apps, which follow a
 shared layout and conventions:
 [invoices](https://github.com/IgnacioPieve/invoices),
 [expenses](https://github.com/IgnacioPieve/expenses),
 [watchlog](https://github.com/IgnacioPieve/watchlog),
 [health](https://github.com/IgnacioPieve/health),
-[groceries](https://github.com/IgnacioPieve/groceries) and
-[finance](https://github.com/IgnacioPieve/finance). The family-level rules live
+[groceries](https://github.com/IgnacioPieve/groceries),
+[finance](https://github.com/IgnacioPieve/finance),
+[visa](https://github.com/IgnacioPieve/Visa) and
+[tasks](https://github.com/IgnacioPieve/tasks). The family-level rules live
 in `~/CLAUDE.md`.
 
 ## What this is
@@ -22,6 +24,21 @@ here**.
 
 The repo is **public on purpose**: the apps install it from git during their
 Docker build, with no credentials. Nothing sensitive lives here.
+
+## The look ("Portada")
+
+Every screen opens on a **cover**: a full field of the app's own colour
+(`<html data-app>`) with the figure you came for and a drawing made of that
+screen's data. Below it, a calm sheet: rows on the canvas with hairlines, no
+boxes inside boxes. When adding or changing a screen:
+
+- The cover shows one figure. The art comes from real data, grows from the right
+  edge and never crosses the number; with an `aside` over it, it steps back.
+- A surface (`bg-card`) is for a group of settings, not for each row. Only what
+  floats has a shadow (`shadow-lift`).
+- Motion answers something that happened: a value that changed, a row that left,
+  a tick. Nothing animates while loading, filtering or on every visit, and
+  `prefers-reduced-motion` is respected.
 
 ## Commands
 
@@ -72,10 +89,10 @@ What consumers depend on, and therefore what cannot break casually:
   root; the preset from `@pieve/ui/preset`; the stylesheet from
   `@pieve/ui/styles.css`.
 
-Changing an export name or a prop is a breaking change for **six** repos at
+Changing an export name or a prop is a breaking change for **eight** repos at
 once — bump the tag and update all of them the same day, or don't do it. A pin
 that drifts is how the kit stops mattering: a fix that reaches two apps out of
-six is not a shared design system.
+eight is not a shared design system.
 
 ## Conventions & constraints
 
@@ -88,12 +105,12 @@ six is not a shared design system.
 - Colors are always **semantic tokens** (`bg-primary`, `text-muted-foreground`),
   never literal palettes (`bg-sky-600`, `dark:bg-gray-800`). If a component needs
   a shade that does not exist, add a token — do not hardcode.
-- Tokens are HSL triplets without `hsl()` so Tailwind can compose opacity
+- Tokens are OKLCH triplets without `oklch()` so Tailwind can compose opacity
   (`bg-primary/10`).
 - Components take a `className` and merge it with `cn()` so apps can adjust
   spacing without forking the component.
-- No routing dependency: `AppShell` takes `brand` as a `ReactNode` so each app
-  wraps it with its own `<Link>` (or nothing).
+- No routing dependency: `AppShell` takes the app's `Link` and the current
+  `pathname` as props.
 - App-specific copy belongs in the app's `lib/strings.ts`, never in `labels.ts`.
 - Releases are tags: bump `package.json`, rebuild, commit, tag `vX.Y.Z`, push.
 
@@ -132,22 +149,17 @@ Things that fail **silently** or in a confusing way:
   the app's built CSS (see `docs/development.md#verificación`).
 - **Un comentario en `src/` también genera clases.** Tailwind escanea `dist/`
   como texto plano, sin distinguir código de comentario: nombrar entera una
-  clase que se acaba de sacar la devuelve al CSS de las seis apps. Molesta poco
+  clase que se acaba de sacar la devuelve al CSS de las ocho apps. Molesta poco
   y confunde mucho, porque grepear el CSS compilado es justo como se verifica
   que el kit llegó a una app. En un comentario, la clase va partida
   (`sm:rounded-*`).
 - Grepping the built CSS for variants needs the escaped form: Tailwind writes
   `data-[state=checked]:` as `data-\[state\=checked\]\:`. Use `grep -F`.
-- **`animate-in` escribe el `transform` entero, y ahí se pierde el centrado.**
-  El `DialogContent` se centra con `-translate-x-1/2 -translate-y-1/2`, pero los
-  keyframes de `tailwindcss-animate` setean `transform` de cero a partir de sus
-  propias variables: durante los 200ms de la animación el diálogo no está
-  centrado, está media caja abajo y a la derecha, y salta al lugar cuando
-  termina. Se ve como una animación diagonal rarísima y no hay nada roto que
-  buscar. Cualquier cosa posicionada con `transform` que además se anime tiene
-  que declarar ese desplazamiento como parte de la animación
-  (`slide-in-from-left-1/2` + `slide-in-from-top-1/2`, y el par `slide-out` para
-  el cierre).
+- **Una animación que escribe `transform` pisa el centrado.**
+  Los keyframes reemplazan el `transform` entero: una caja centrada con
+  `translate` salta en diagonal mientras entra. Lo que se posiciona con
+  `transform` y además se anima declara el desplazamiento adentro de los
+  keyframes, o se centra de otra forma.
 - **Radix enfoca solo el primer elemento enfocable del diálogo.** En un
   formulario eso es siempre el primer campo, así que todo diálogo abría con un
   input seleccionado y, en el teléfono, con el teclado tapando media pantalla.

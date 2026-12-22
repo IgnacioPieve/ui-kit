@@ -2,27 +2,22 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface SectionHeadingProps {
-  /** Emoji o icono a la izquierda. */
+  /** An emoji or icon before the text. */
   icon?: ReactNode;
   children: ReactNode;
-  /** Contenido alineado a la derecha (botones). */
+  /** Buttons, at the right. */
   actions?: ReactNode;
   className?: string;
 }
 
-/** Título de sección dentro de una página. */
-export function SectionHeading({
-  icon,
-  children,
-  actions,
-  className,
-}: SectionHeadingProps) {
+/** The title of a section inside a page. */
+export function SectionHeading({ icon, children, actions, className }: SectionHeadingProps) {
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
-      <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+    <div className={cn("flex min-h-9 flex-wrap items-center justify-between gap-2", className)}>
+      <h2 className="flex items-center gap-2 text-[1.3125rem] font-bold leading-7 tracking-[-0.022em]">
         {icon && <span aria-hidden>{icon}</span>}
         {children}
-      </h3>
+      </h2>
       {actions}
     </div>
   );
@@ -30,15 +25,17 @@ export function SectionHeading({
 
 export interface MonthHeadingProps {
   children: ReactNode;
+  /** At the right: how many, how much. */
+  aside?: ReactNode;
   className?: string;
 }
 
-/** Encabezado de un grupo por mes, con línea divisoria a la derecha. */
-export function MonthHeading({ children, className }: MonthHeadingProps) {
+/** The heading of a month's rows. It holds its place while they scroll by. */
+export function MonthHeading({ children, aside, className }: MonthHeadingProps) {
   return (
-    <div className={cn("flex items-center gap-3", className)}>
-      <h2 className="text-base font-semibold tracking-tight text-foreground">{children}</h2>
-      <div className="h-px flex-1 bg-border" />
+    <div className={cn("sticky-heading flex items-baseline justify-between gap-3 pb-2 pt-3", className)}>
+      <h2 className="text-[1.3125rem] font-bold leading-7 tracking-[-0.022em]">{children}</h2>
+      {aside && <span className="text-sm tabular-nums text-muted-foreground">{aside}</span>}
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function Collapsible({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="mt-1 text-xs font-medium text-primary hover:underline"
+          className="press mt-1 rounded-md py-1 text-sm font-semibold text-primary"
         >
           {expanded ? showLessLabel : showMoreLabel}
         </button>

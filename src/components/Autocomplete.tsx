@@ -129,7 +129,7 @@ export function Autocomplete<T = string>({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-40 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+          className="ui-rise absolute z-40 mt-2 max-h-72 w-full overflow-auto rounded-[1.125rem] bg-popover p-1.5 text-popover-foreground shadow-lift"
         >
           {filtered.map((option, i) => (
             <li
@@ -142,7 +142,7 @@ export function Autocomplete<T = string>({
                 type="button"
                 tabIndex={-1}
                 className={cn(
-                  "w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent",
+                  "w-full rounded-xl px-3 py-2.5 text-left text-[0.9375rem] hover:bg-accent",
                   i === highlight && "bg-accent",
                 )}
                 onMouseEnter={() => setHighlight(i)}

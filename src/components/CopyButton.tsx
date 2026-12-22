@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
+import { cn } from "../lib/cn";
 import { copyToClipboard } from "../lib/browser";
 import { labels } from "../labels";
 
@@ -37,15 +38,15 @@ export function CopyButton({
       type="button"
       variant="ghost"
       size="icon"
-      className={className ?? "h-6 w-6"}
+      className={cn("h-8 w-8 rounded-lg text-muted-foreground [&_svg]:size-4", className)}
       onClick={handleCopy}
       aria-label={label}
       title={label}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-primary" />
+        <Check className="ui-tick text-success" data-on="true" strokeWidth={3} />
       ) : (
-        <Copy className="h-3.5 w-3.5" />
+        <Copy />
       )}
     </Button>
   );

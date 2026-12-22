@@ -1,4 +1,4 @@
-import { copyFileSync } from "node:fs";
+import { copyFileSync, cpSync } from "node:fs";
 import { defineConfig } from "tsup";
 
 export default defineConfig({
@@ -17,5 +17,6 @@ export default defineConfig({
   external: ["react", "react-dom", "tailwindcss", "tailwindcss/plugin"],
   onSuccess: async () => {
     copyFileSync("src/styles.css", "dist/styles.css");
+    cpSync("src/fonts", "dist/fonts", { recursive: true });
   },
 });

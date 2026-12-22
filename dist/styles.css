@@ -1,315 +1,1347 @@
+/* ==========================================================================
+ * Portada — the design system behind every personal app.
+ *
+ * Each app opens on a cover: a full field of its own colour that holds the
+ * number you came for, drawn with your own data. Underneath, the content is a
+ * quiet sheet with no boxes. Colour on top, silence below.
+ *
+ * Plain CSS on purpose: apps import it without PostCSS, before their own
+ * Tailwind layers. Colours are OKLCH triplets so Tailwind can add opacity.
+ * ========================================================================== */
+
+@font-face {
+  font-family: "Portada Sans";
+  src: url("./fonts/portada-sans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/* --- Tokens --------------------------------------------------------------- */
+
 :root {
-  --background: 48 24% 96%;
-  --foreground: 222 20% 12%;
+  --app-h: 250;
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 20% 12%;
+  /* The cover: its field, and the brighter sister pigment its drawing uses. */
+  --field: 0.42 0.03 250;
+  --field-ink: 0.88 0.04 250;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 20% 12%;
+  --background: 0.993 0.002 var(--app-h);
+  --foreground: 0.205 0.014 255;
+  --card: 0.965 0.007 var(--app-h);
+  --card-foreground: var(--foreground);
+  --popover: 1 0 0;
+  --popover-foreground: var(--foreground);
 
-  --primary: 199 89% 34%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 0.45 0.05 250;
+  --primary-foreground: 1 0 0;
+  --secondary: 0.945 0.009 var(--app-h);
+  --secondary-foreground: 0.28 0.014 255;
+  --muted: 0.945 0.008 var(--app-h);
+  --muted-foreground: 0.495 0.013 255;
+  --accent: 0.935 0.012 var(--app-h);
+  --accent-foreground: 0.24 0.014 255;
 
-  --secondary: 220 14% 96%;
-  --secondary-foreground: 222 20% 20%;
+  /* Used both as a fill and as text on the page: these values pass AA both ways. */
+  --destructive: 0.52 0.2 26;
+  --destructive-foreground: 1 0 0;
+  --success: 0.47 0.125 152;
+  --success-foreground: 1 0 0;
+  --warning: 0.51 0.115 62;
+  --warning-foreground: 1 0 0;
 
-  --muted: 220 14% 96%;
-  --muted-foreground: 217 11% 39%;
+  --border: 0.905 0.007 var(--app-h);
+  --input: 0.82 0.01 var(--app-h);
+  --ring: var(--primary);
 
-  --accent: 220 14% 94%;
-  --accent-foreground: 222 20% 20%;
+  --radius: 0.875rem;
 
-  /* `destructive` y `success` se usan de las dos formas: como fondo de un badge
-     o un botón (con su `-foreground` encima) y como color de texto sobre el
-     fondo de la página. La segunda es la exigente: a 12px, un rojo o un verde
-     al 50% de luminosidad se apagan contra el blanco. Estos valores pasan AA
-     en los dos usos. */
-  --destructive: 0 74% 42%;
-  --destructive-foreground: 0 0% 100%;
+  /* Eight fixed series slots, in order. Dark re-steps them, never inverts. */
+  --chart-1: 0.575 0.152 256;
+  --chart-2: 0.68 0.17 44;
+  --chart-3: 0.63 0.125 165;
+  --chart-4: 0.76 0.155 78;
+  --chart-5: 0.72 0.135 354;
+  --chart-6: 0.5 0.15 143;
+  --chart-7: 0.46 0.16 286;
+  --chart-8: 0.63 0.19 25;
 
-  --success: 142 76% 30%;
-  --success-foreground: 0 0% 100%;
+  /* Depth is only for what actually floats. */
+  --lift: 0 0 0 1px oklch(0.2 0.02 255 / 0.06), 0 2px 6px oklch(0.2 0.02 255 / 0.06),
+    0 18px 44px -8px oklch(0.2 0.02 255 / 0.22);
 
-  --warning: 32 95% 30%;
-  --warning-foreground: 0 0% 100%;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
 
-  --border: 42 13% 85%;
-  --input: 215 12% 72%;
-  --ring: 199 89% 34%;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* What sticks to the top of the viewport. AppShell measures the bar. */
+  --app-header-height: 0px;
+}
 
-  --radius: 0.75rem;
-
-  --chart-1: 212.8 67.7% 50.2%;
-  --chart-2: 17 82.1% 56.3%;
-  --chart-3: 158.5 73.3% 39.6%;
-  --chart-4: 40.8 100% 46.5%;
-  --chart-5: 337.4 70.3% 69.6%;
-  --chart-6: 120 100% 25.7%;
-  --chart-7: 248.8 48.4% 44.1%;
-  --chart-8: 0.4 73.5% 58.6%;
+/* A real spring where the browser can sample one (Safari 17.2+). */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121,
+      1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%,
+      0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+    );
+  }
 }
 
 .dark {
-  --background: 222 24% 9%;
-  --foreground: 210 20% 92%;
+  --background: 0.168 0.005 75;
+  --foreground: 0.945 0.005 85;
+  --card: 0.212 0.007 75;
+  --popover: 0.25 0.008 75;
 
-  --card: 218 19% 14%;
-  --card-foreground: 210 20% 92%;
+  --primary-foreground: 0.17 0.02 var(--app-h);
+  --secondary: 0.262 0.008 75;
+  --secondary-foreground: 0.93 0.005 85;
+  --muted: 0.25 0.008 75;
+  --muted-foreground: 0.72 0.01 80;
+  --accent: 0.285 0.01 75;
+  --accent-foreground: 0.96 0.005 85;
 
-  --popover: 218 19% 14%;
-  --popover-foreground: 210 20% 92%;
+  --destructive: 0.73 0.16 24;
+  --destructive-foreground: 0.17 0.02 24;
+  --success: 0.78 0.15 152;
+  --success-foreground: 0.17 0.02 152;
+  --warning: 0.82 0.14 78;
+  --warning-foreground: 0.17 0.02 78;
 
-  --primary: 199 89% 52%;
-  --primary-foreground: 222 47% 8%;
+  --border: 0.29 0.008 75;
+  --input: 0.38 0.01 75;
 
-  --secondary: 217 19% 18%;
-  --secondary-foreground: 210 20% 90%;
+  --chart-1: 0.67 0.14 254;
+  --chart-2: 0.7 0.155 46;
+  --chart-3: 0.69 0.125 166;
+  --chart-4: 0.78 0.145 80;
+  --chart-5: 0.72 0.14 354;
+  --chart-6: 0.62 0.15 143;
+  --chart-7: 0.7 0.13 290;
+  --chart-8: 0.69 0.165 24;
 
-  --muted: 217 19% 16%;
-  --muted-foreground: 215 15% 70%;
+  --lift: 0 0 0 1px oklch(1 0 0 / 0.08), inset 0 1px 0 oklch(1 0 0 / 0.06),
+    0 20px 50px -8px oklch(0 0 0 / 0.65);
+}
 
-  --accent: 217 19% 20%;
-  --accent-foreground: 210 20% 92%;
+/* --- One colour per app: the one its icon already has on the home screen ---
+ * `<html data-app="…">`. Light fields carry white text at AA; dark ones drop to
+ * a deep enamel, because a saturated field at night is a billboard. */
 
-  /* En oscuro "notarse más" significa lo contrario: los dos suben. Y al subir,
-     el texto que va **encima** de ellos se vuelve casi-negro, igual que en
-     `primary`, `success` y `warning` — `destructive` era el único que seguía
-     con blanco y quedaba en 3.3:1. */
-  --destructive: 0 84% 65%;
-  --destructive-foreground: 222 47% 8%;
+[data-app="invoices"] { --app-h: 163; --field: 0.5 0.11 163; --field-ink: 0.88 0.17 160; --primary: 0.47 0.104 163; }
+[data-app="watchlog"] { --app-h: 26; --field: 0.53 0.2 26; --field-ink: 0.84 0.12 48; --primary: 0.52 0.2 26; }
+[data-app="health"] { --app-h: 236; --field: 0.53 0.115 236; --field-ink: 0.9 0.09 205; --primary: 0.49 0.108 238; }
+[data-app="groceries"] { --app-h: 60; --field: 0.565 0.14 52; --field-ink: 0.9 0.14 88; --primary: 0.5 0.12 52; }
+[data-app="finance"] { --app-h: 290; --field: 0.5 0.23 290; --field-ink: 0.84 0.11 305; --primary: 0.5 0.23 290; }
+[data-app="expenses"] { --app-h: 256; --field: 0.53 0.17 256; --field-ink: 0.88 0.09 225; --primary: 0.5 0.165 256; }
+[data-app="visa"] { --app-h: 266; --field: 0.41 0.22 266; --field-ink: 0.82 0.11 262; --primary: 0.43 0.22 266; }
+[data-app="tasks"] { --app-h: 354; --field: 0.55 0.21 355; --field-ink: 0.88 0.09 350; --primary: 0.52 0.2 355; }
 
-  --success: 142 62% 55%;
-  --success-foreground: 222 47% 8%;
+.dark[data-app="invoices"] { --field: 0.31 0.066 165; --field-ink: 0.78 0.15 163; --primary: 0.78 0.15 163; }
+.dark[data-app="watchlog"] { --field: 0.31 0.115 24; --field-ink: 0.74 0.155 30; --primary: 0.74 0.155 25; }
+.dark[data-app="health"] { --field: 0.31 0.07 238; --field-ink: 0.8 0.11 222; --primary: 0.79 0.115 232; }
+.dark[data-app="groceries"] { --field: 0.335 0.08 55; --field-ink: 0.82 0.145 76; --primary: 0.81 0.145 72; }
+.dark[data-app="finance"] { --field: 0.31 0.15 290; --field-ink: 0.77 0.14 298; --primary: 0.75 0.14 295; }
+.dark[data-app="expenses"] { --field: 0.31 0.1 257; --field-ink: 0.78 0.12 245; --primary: 0.76 0.12 252; }
+.dark[data-app="visa"] { --field: 0.27 0.13 267; --field-ink: 0.75 0.125 268; --primary: 0.74 0.125 272; }
+.dark[data-app="tasks"] { --field: 0.32 0.125 354; --field-ink: 0.78 0.14 352; --primary: 0.76 0.15 354; }
 
-  --warning: 38 88% 55%;
-  --warning-foreground: 222 47% 8%;
+/* Anything standing on a field: the same components, re-inked. Overriding the
+ * tokens here is what lets a kit Button work on the cover without a variant. */
+.on-field {
+  --background: var(--field);
+  --foreground: 1 0 0;
+  --card-foreground: 1 0 0;
+  --muted-foreground: 0.935 0.03 var(--app-h);
+  --primary: 1 0 0;
+  --primary-foreground: var(--field);
+  --secondary-foreground: 1 0 0;
+  --accent-foreground: 1 0 0;
+  --destructive: 0.92 0.06 25;
+  --destructive-foreground: var(--field);
+  --success: 0.93 0.1 155;
+  --warning: 0.93 0.09 88;
+  --ring: 1 0 0;
+  color: oklch(1 0 0);
+}
 
-  --border: 217 19% 20%;
-  --input: 217 19% 24%;
-  --ring: 199 89% 52%;
+.on-field .ui-ghost:hover { background: oklch(1 0 0 / 0.14); }
+.on-field .ui-secondary { background: oklch(1 0 0 / 0.17); }
+.on-field .ui-secondary:hover { background: oklch(1 0 0 / 0.26); }
+.on-field .ui-outline { border-color: oklch(1 0 0 / 0.42); }
+.on-field .ui-outline:hover { background: oklch(1 0 0 / 0.12); }
+.on-field .ui-badge { border-color: transparent; background: oklch(1 0 0 / 0.17); color: oklch(1 0 0); }
 
-  /* Los mismos ocho tonos re-escalonados para el fondo oscuro, no una paleta
-     distinta: el modo oscuro se elige, no se invierte. Contra `--card` oscuro
-     los ocho pasan 3:1, así que acá no hace falta la vía de lectura extra. */
-  --chart-1: 212.8 76.8% 56.1%;
-  --chart-2: 17.1 70.2% 50%;
-  --chart-3: 159.2 72.7% 35.9%;
-  --chart-4: 39.7 100% 39.4%;
-  --chart-5: 338.2 61.1% 57.6%;
-  --chart-6: 120 100% 25.7%;
-  --chart-7: 246.6 69.4% 71.8%;
-  --chart-8: 0 71.8% 65.3%;
+/* --- Base ----------------------------------------------------------------- */
+
+html {
+  background-color: oklch(var(--background));
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background-color: oklch(var(--background));
+  color: oklch(var(--foreground));
+  font-family: "Portada Sans", system-ui, sans-serif;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv11", "ss01";
 }
 
-/* Keep header controls comfortable to tap without enlarging dense data rows. */
-@media (pointer: coarse) {
-  .app-header :is(button, nav a) {
-    min-height: 44px;
-    min-width: 44px;
-  }
+::selection {
+  background: oklch(var(--primary) / 0.22);
 }
 
-/* --------------------------------------------------------------------------
- * Markdown renderizado (componente <Markdown />)
- * -------------------------------------------------------------------------- */
+/* --- Shell ----------------------------------------------------------------
+ * Phone: colour bar on top (it never leaves), cover, sheet, floating dock.
+ * Tablet: icon rail. Desktop: sidebar, and the cover becomes a wide panel. */
 
-.markdown {
-  font-size: 0.875rem;
-  line-height: 1.625;
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
 }
 
-.markdown > :first-child {
-  margin-top: 0;
-}
-
-.markdown > :last-child {
-  margin-bottom: 0;
-}
-
-.markdown p,
-.markdown ul,
-.markdown ol,
-.markdown blockquote {
-  margin: 0.5rem 0;
-}
-
-.markdown h1,
-.markdown h2,
-.markdown h3 {
-  margin: 0.75rem 0 0.5rem;
-  font-weight: 600;
-}
-
-.markdown h1 {
-  font-size: 1rem;
-}
-
-.markdown ul {
-  list-style: disc;
-  padding-left: 1.25rem;
-}
-
-.markdown ol {
-  list-style: decimal;
-  padding-left: 1.25rem;
-}
-
-.markdown a {
-  color: hsl(var(--primary));
-  text-decoration: underline;
-}
-
-.markdown code {
-  border-radius: 0.25rem;
-  background-color: hsl(var(--muted));
-  padding: 0.125rem 0.25rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.85em;
-}
-
-.markdown pre {
-  margin: 0.5rem 0;
-  overflow-x: auto;
-  border-radius: 0.375rem;
-  background-color: hsl(var(--muted));
-  padding: 0.75rem;
-}
-
-.markdown pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-.markdown blockquote {
-  border-left: 2px solid hsl(var(--border));
-  padding-left: 0.75rem;
-  color: hsl(var(--muted-foreground));
-}
-
-.markdown table {
-  margin: 0.5rem 0;
-  border-collapse: collapse;
-}
-
-.markdown th,
-.markdown td {
-  border: 1px solid hsl(var(--border));
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-}
-
-/* --------------------------------------------------------------------------
- * Utilidades puntuales que no valen una clase de Tailwind
- * -------------------------------------------------------------------------- */
-
-/* Scroller sin barra visible: para una fila de links o de chips que en el
-   teléfono se desplaza con el dedo. La barra ahí no aporta —no hay puntero que
-   la arrastre— y en Windows le come 15px de alto a la fila. */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Oculta las flechitas de los <input type="number">. */
-.no-spinner::-webkit-outer-spin-button,
-.no-spinner::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.no-spinner[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-@media (max-width: 639px) {
-  html :is(input, select, textarea, .field-placeholder):not(.keep-font-size) {
-    font-size: 16px;
-  }
-}
-
-input[type="date"] {
-  -webkit-appearance: none;
-  appearance: none;
+.app-stage {
   min-width: 0;
 }
 
-input[type="date"]::-webkit-date-and-time-value {
-  text-align: left;
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: calc(3.5rem + var(--safe-top));
+  padding: var(--safe-top) max(0.5rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+  background: oklch(var(--field));
 }
 
-/* El `Input` del kit es `display: flex`, y en Chrome eso le saca el ancho al
-   contenedor interno de un campo de fecha: el ícono del calendario queda
-   pegado al texto, flotando en el medio del campo, en vez de contra el borde
-   derecho. En `block` vuelve a su lugar y el campo mide lo mismo (medido en
-   headless Chrome sobre una app real, con y sin esta regla).
+.app-bar[data-detail="true"] {
+  padding-left: 0.5rem;
+}
 
-   **iOS queda afuera**, con la única consulta que lo distingue: la propiedad
-   del `@supports` existe solo en WebKit de iOS. Ahí no hay ícono que
-   acomodar, y cambiarle el `display` a un campo de fecha que no se puede
-   medir desde acá es como se rompió esto la vez anterior. Un
-   `@media (pointer: fine)` diría lo mismo con más elegancia, pero Chrome
-   headless no reporta puntero: la regla habría quedado sin verificar.
+/* iOS rubber band: keep the field above the top edge. */
+.app-bar::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 100vh;
+  background: inherit;
+}
 
-   El `html` de adelante está por especificidad y nada más: tiene que ganarle
-   a la utilidad del componente, que se inyecta después. */
-@supports not (-webkit-touch-callout: none) {
-  html input[type="date"] {
+.app-bar-title {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.app-bar-title > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 0.18s, transform 0.32s var(--ease-out);
+}
+
+.app-bar-title > .bar-figure {
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.app-bar[data-compact="false"] .bar-figure {
+  opacity: 0;
+  transform: translateY(70%);
+  pointer-events: none;
+}
+
+.app-bar[data-compact="true"] .app-bar-title > :not(.bar-figure) {
+  opacity: 0;
+  transform: translateY(-70%);
+  pointer-events: none;
+}
+
+/* Above the phone there is no bar: the figure comes back as a pill once its
+ * cover is out of sight, so a total stays in view while you edit it. */
+.app-float {
+  position: fixed;
+  z-index: 30;
+  top: 1rem;
+  right: 1.5rem;
+  max-width: 20rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 999px;
+  background: oklch(var(--field));
+  box-shadow: var(--lift);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.45s var(--ease-spring), opacity 0.2s;
+}
+
+.app-float:has(.bar-figure:empty) {
+  display: none;
+}
+
+.app-float[data-compact="false"] {
+  opacity: 0;
+  transform: translateY(-160%);
+  pointer-events: none;
+}
+
+.app-cover-slot {
+  overflow: clip;
+  background: oklch(var(--field));
+  transition: height 0.36s var(--ease-out);
+}
+
+.app-sheet {
+  position: relative;
+  min-height: calc(100dvh - 3.5rem - var(--safe-top));
+  background: oklch(var(--background));
+  padding: 1.25rem max(1rem, env(safe-area-inset-right)) calc(7rem + var(--safe-bottom))
+    max(1rem, env(safe-area-inset-left));
+  outline: none;
+}
+
+.app-shell[data-detail="true"] .app-sheet {
+  padding-bottom: calc(2.5rem + var(--safe-bottom));
+}
+
+/* A pinned foot reaches the edge of the screen by itself. */
+.app-shell[data-phone="true"][data-detail="true"] .app-sheet:has([data-bottom-bar]) {
+  padding-bottom: 0;
+}
+
+.app-shell[data-phone="true"] .app-sheet {
+  border-radius: 1.625rem 1.625rem 0 0;
+}
+
+/* The corners of the sheet show the field, not the page. */
+.app-shell[data-phone="true"] .app-sheet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 2rem;
+  background: oklch(var(--field));
+}
+
+.app-dock {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0 1rem max(0.75rem, calc(var(--safe-bottom) - 0.375rem));
+  pointer-events: none;
+  transition: transform 0.38s var(--ease-out), opacity 0.2s;
+}
+
+.app-dock > * {
+  pointer-events: auto;
+}
+
+/* One thing at a time at the bottom edge: a selection, or a keyboard, or a
+ * form footer takes the dock's place. */
+body:has([data-bottom-bar]) .app-dock {
+  transform: translateY(120%);
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea):focus) .app-dock {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+.app-dock-nav {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 26rem;
+  flex: 1;
+  padding: 0.3125rem;
+  border-radius: 1.5rem;
+  background: oklch(var(--popover) / 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: var(--lift);
+}
+
+.app-dock-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 3.125rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  border-radius: 1.1875rem;
+  color: oklch(var(--muted-foreground));
+  font-size: 0.6875rem;
+  font-weight: 560;
+  letter-spacing: 0;
+  transition: color 0.2s, transform 0.2s var(--ease-out);
+}
+
+.app-dock-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-dock-item svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.app-dock-item[data-active="true"] {
+  color: oklch(var(--primary));
+}
+
+.app-dock-item[data-active="true"] svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.app-dock-item:active {
+  transform: scale(0.94);
+}
+
+/* The screen's main action, at the thumb. It is the same button the page
+ * writes for desktop; here it only changes shape. */
+.app-dock-action {
+  display: flex;
+}
+
+.app-dock-action:empty {
+  display: none;
+}
+
+.app-dock-action > :is(a, button) {
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 28px -6px oklch(var(--field) / 0.65), 0 2px 6px oklch(0.2 0.02 255 / 0.2);
+}
+
+.app-dock-action > :is(a, button) svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.app-dock-action > :is(a, button) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.app-dock:not(:has(.app-dock-nav)) {
+  justify-content: flex-end;
+  padding-right: 1.25rem;
+}
+
+/* A pill that travels behind the chosen option. Positioned by `useIndicator`. */
+.indicator {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.indicator[data-ready="true"] {
+  opacity: 1;
+}
+
+.indicator[data-animate="true"] {
+  transition: transform 0.5s var(--ease-spring), width 0.32s var(--ease-out), height 0.32s var(--ease-out),
+    opacity 0.15s;
+}
+
+.app-dock-nav > .indicator {
+  border-radius: 1.1875rem;
+  background: oklch(var(--primary) / 0.13);
+}
+
+.app-rail {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .app-rail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+    height: 100dvh;
+    padding: max(1.25rem, var(--safe-top)) 0.75rem 1.25rem;
+  }
+
+  .app-rail-nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .app-rail-nav > .indicator {
+    border-radius: 0.875rem;
+    background: oklch(var(--primary) / 0.11);
+  }
+
+  .app-rail-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0;
+    letter-spacing: -0.02em;
+    border-radius: 0.875rem;
+    color: oklch(var(--muted-foreground));
+    font-size: 0.6875rem;
+    font-weight: 540;
+    transition: color 0.18s, background-color 0.18s;
+  }
+
+  .app-rail-item svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+  }
+
+  .app-rail-item:not([data-active="true"]):hover {
+    color: oklch(var(--foreground));
+    background: oklch(var(--foreground) / 0.045);
+  }
+
+  .app-rail-item[data-active="true"] {
+    color: oklch(var(--primary));
+    font-weight: 640;
+  }
+
+  .app-rail-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: auto;
+  }
+
+  .app-rail .brand {
+    justify-content: center;
+  }
+
+  .app-rail .brand-title {
+    display: none;
+  }
+
+  .app-stage {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 1rem 1.5rem 0 0.5rem;
+  }
+
+  .app-cover-slot {
+    border-radius: 1.75rem;
+  }
+
+  .app-sheet,
+  .app-shell[data-detail="true"] .app-sheet {
+    min-height: 0;
+    padding: 1.75rem 0.5rem 5rem;
+    background: transparent;
+  }
+}
+
+@media (min-width: 1120px) {
+  .app-shell {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .app-rail {
+    padding-inline: 1rem;
+  }
+
+  .app-rail .brand {
+    justify-content: flex-start;
+    padding-inline: 0.5rem;
+  }
+
+  .app-rail .brand-title {
     display: block;
   }
-}
 
-/* Honor reduced motion across shared components and app transitions. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .app-rail-item {
+    flex-direction: row;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    letter-spacing: normal;
+    font-size: 0.9375rem;
+  }
+
+  .app-rail-item svg {
+    width: 1.1875rem;
+    height: 1.1875rem;
+  }
+
+  .app-rail-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-inline: 0.25rem;
+  }
+
+  .app-stage {
+    padding: 1.25rem 2rem 0 0.75rem;
   }
 }
 
-/* Active navigation stays distinct from secondary actions. */
-nav[aria-label] a[aria-current="page"] {
-  background: hsl(var(--primary) / 0.13);
-  font-weight: 650;
-  color: hsl(var(--primary));
+.brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.app-canvas table {
+.brand-mark {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.8125rem;
+  background: oklch(var(--field));
+  color: oklch(1 0 0);
+}
+
+.brand-mark svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.brand-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 106%;
+  letter-spacing: -0.025em;
+}
+
+.app-bar .brand {
+  gap: 0.5rem;
+}
+
+.app-bar .brand-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: none;
+}
+
+/* --- Cover ---------------------------------------------------------------- */
+
+.cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  gap: 0.875rem;
+  min-height: 9.25rem;
+  padding: 0.25rem 1.25rem 1.375rem;
+  overflow: clip;
+}
+
+.cover-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.cover-label {
+  font-size: 0.9375rem;
+  font-weight: 540;
+  color: oklch(1 0 0 / 0.86);
+}
+
+.cover-detail {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  color: oklch(1 0 0 / 0.86);
+}
+
+/* The line under the number stops where the drawing starts. */
+.cover:has(> .cover-art):not(:has(> .cover-aside)) .cover-detail {
+  max-width: 54%;
+  text-wrap: balance;
+}
+
+.cover-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: 46%;
+  pointer-events: none;
+}
+
+/* With more figures over it, the drawing steps back. */
+.cover:has(> .cover-aside) > .cover-art {
+  opacity: 0.4;
+}
+
+.cover-aside {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.cover-title {
+  font-size: 1.75rem;
+  font-weight: 720;
+  font-stretch: 104%;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.cover[data-size="title"] {
+  min-height: 0;
+  padding-top: 0.25rem;
+}
+
+.cover-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .cover {
+    min-height: 11.5rem;
+    padding: 1.75rem 2rem;
+    gap: 1.25rem 2.5rem;
+  }
+
+  /* Side by side while both fit; otherwise the figures go under the number. */
+  .cover:has(> .cover-aside) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+  }
+
+  .cover:has(> .cover-aside) > .cover-text {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+
+  .cover:has(> .cover-aside) > .cover-art {
+    opacity: 0.28;
+  }
+
+  .cover-art {
+    width: 48%;
+  }
+
+  .cover-title {
+    font-size: 2.25rem;
+  }
+
+  .cover[data-size="title"] {
+    min-height: 6.5rem;
+    padding-block: 1.25rem 1.5rem;
+  }
+}
+
+/* The number. Weight and width come from the length, never a truncation:
+ * money is not something you cut with an ellipsis. */
+.figure {
+  display: flex;
+  max-width: 100%;
+  align-items: baseline;
+  font-size: calc(var(--fig, 56) * 1px);
+  font-weight: 740;
+  font-stretch: var(--fig-wdth, 100%);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.figure-symbol {
+  margin-right: 0.16em;
+  font-size: 0.54em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0.8;
+}
+
+.figure-cents {
+  font-size: 0.54em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0.8;
+}
+
+@media (min-width: 768px) {
+  .figure {
+    font-size: calc(var(--fig, 56) * 1.3px);
+  }
+}
+
+.digit {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  line-height: 1;
+}
+
+.digit > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.62s var(--ease-out);
+}
+
+.digit > span > span {
+  height: 1em;
+}
+
+/* --- Cover art: flex and percentages, so it is crisp at any size ----------- */
+
+.art {
+  position: absolute;
+  inset: 0;
+  color: oklch(var(--field-ink));
+}
+
+.art-columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  inset: 12% 0 0 8%;
+}
+
+/* On a phone a long number can reach the first columns: they come in faded. */
+@media (max-width: 767px) {
+  .art-columns {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
+    mask-image: linear-gradient(90deg, transparent, #000 40%);
+  }
+}
+
+.art-columns > span {
+  display: flex;
+  min-width: 3px;
+  max-width: 2.25rem;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  transform-origin: bottom;
+}
+
+.art-columns i {
+  display: block;
+  min-height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.art-barcode {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  inset: 0 0 0 12%;
+  transform: skewX(-9deg) translateX(6%);
+}
+
+.art-barcode > i {
+  min-width: 2px;
+  background: currentColor;
+  transform-origin: top;
+}
+
+.art-dots > i {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+.art-profile {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+.art-profile > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.art-tracks {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  inset: 0 0 0 10%;
+}
+
+.art-tracks > span {
+  display: flex;
+  height: 26%;
+  gap: 4px;
+  transform-origin: right;
+  justify-content: flex-end;
+}
+
+.art-tracks i {
+  border-radius: 99px 0 0 99px;
+  background: currentColor;
+}
+
+.art-rings {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: 9px;
+  inset: auto 1.25rem 1.5rem 0;
+}
+
+.art-rings > i {
+  width: 26px;
+  height: 26px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+
+.art-rings > i[data-done="true"] {
+  background: currentColor;
+}
+
+.art-image {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.art-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: luminosity;
+  opacity: 0.62;
+}
+
+@media (min-width: 768px) {
+  .art-rings > i { width: 34px; height: 34px; border-width: 4px; }
+  .art-columns { gap: 6px; }
+}
+
+/* Drawn once per session, when the app opens. */
+.art-draw.art-columns > span { animation: art-grow-y 0.6s var(--ease-out) backwards; animation-delay: calc(var(--i) * 22ms); }
+.art-draw.art-barcode > i { animation: art-grow-y 0.55s var(--ease-out) backwards; animation-delay: calc(var(--i) * 9ms); }
+.art-draw.art-tracks > span { animation: art-grow-x 0.7s var(--ease-out) backwards; animation-delay: calc(var(--i) * 90ms); }
+.art-draw.art-dots > i,
+.art-draw.art-rings > i { animation: art-pop 0.45s var(--ease-spring) backwards; animation-delay: calc(var(--i) * 16ms); }
+.art-draw.art-profile,
+.art-draw.art-image { animation: art-wipe 0.75s var(--ease-out) backwards; }
+
+@keyframes art-grow-y { from { transform: scaleY(0); } }
+@keyframes art-grow-x { from { transform: scaleX(0); } }
+@keyframes art-pop { from { opacity: 0; scale: 0.2; } }
+@keyframes art-wipe { from { opacity: 0; translate: 8% 0; } }
+
+/* --- Lists: rows on the page, never a box around them --------------------- */
+
+.record-list {
+  margin-inline: -0.5rem;
+}
+
+.record-list > * {
+  position: relative;
+}
+
+.record-list > .ui-card {
+  border-radius: 0.875rem;
+  background: transparent;
+}
+
+.record-list > * + *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  left: 0.75rem;
+  height: 1px;
+  background: oklch(var(--border));
+  transition: opacity 0.15s;
+}
+
+@media (hover: hover) {
+  .record-list > .ui-card.cursor-pointer:hover {
+    background: oklch(var(--foreground) / 0.04);
+  }
+}
+
+/* --- Search and filters, and the page that puts them at the side ---------- */
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+/* Closed, it leaves no gap behind. */
+.filters > .filters-panel[data-open="false"] {
+  margin-top: -0.875rem;
+}
+
+.filters-search {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filters-action:empty {
+  display: none;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 1120px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+    gap: 1.5rem 3.5rem;
+  }
+
+  .split > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .split > .filters {
+    position: sticky;
+    top: 1.5rem;
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    gap: 1.25rem;
+  }
+
+  .split > .filters .filters-search {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .split > .filters .filters-search > * { flex: none; }
+  .split > .filters .filters-toggle { display: none; }
+  .split > .filters .filters-action > * { width: 100%; }
+  .split > .filters .chip-group { flex-wrap: wrap; }
+
+  .split > .filters .filters-panel {
+    margin-top: 0;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .split > .filters .filters-panel > div { overflow: visible; }
+  .split > .filters .filters-panel > div > div { grid-template-columns: minmax(0, 1fr); }
+  .split > .filters .filters-panel > div > div > * { grid-column: 1; }
+}
+
+/* The thumb of a segmented control. */
+.ui-thumb {
+  border-radius: 0.6875rem;
+  background: oklch(var(--popover));
+  box-shadow: 0 1px 3px oklch(0.2 0.02 255 / 0.16);
+}
+
+.dark .ui-thumb {
+  background: oklch(0.36 0.01 75);
+}
+
+.press {
+  transition: transform 0.16s var(--ease-out), background-color 0.16s, color 0.16s, box-shadow 0.16s,
+    opacity 0.16s;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Month headings hold their place under the bar while their rows go by. */
+.sticky-heading {
+  position: sticky;
+  z-index: 10;
+  top: var(--app-header-height);
+  background: linear-gradient(oklch(var(--background)) 78%, oklch(var(--background) / 0));
+}
+
+table {
   font-variant-numeric: tabular-nums;
 }
 
-.app-canvas thead {
-  background-color: hsl(var(--muted));
+/* --- Overlays ------------------------------------------------------------- */
+
+.ui-overlay {
+  background: oklch(0.16 0.02 var(--app-h) / 0.46);
 }
 
-/* A continuous surface retains independent focus and selection for each record. */
-.record-list {
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  background: hsl(var(--card));
+.dark .ui-overlay {
+  background: oklch(0.08 0.005 75 / 0.66);
 }
-.app-canvas .record-list > * {
-  border: 0;
-  border-radius: 0;
+
+.ui-overlay[data-state="open"] { animation: ui-fade-in 0.24s ease-out; }
+.ui-overlay[data-state="closed"] { animation: ui-fade-out 0.2s ease-in forwards; }
+
+.ui-dialog[data-state="open"] { animation: ui-dialog-in 0.36s var(--ease-out); }
+.ui-dialog[data-state="closed"] { animation: ui-dialog-out 0.15s ease-in forwards; }
+
+.ui-sheet { box-shadow: var(--lift); }
+.ui-sheet[data-state="open"] { animation: ui-sheet-in 0.46s var(--ease-out); }
+.ui-sheet[data-state="closed"] { animation: ui-sheet-out 0.22s var(--ease-in) forwards; }
+
+@media (min-width: 640px) {
+  .ui-sheet[data-state="open"] { animation: ui-dialog-in 0.36s var(--ease-out); }
+  .ui-sheet[data-state="closed"] { animation: ui-dialog-out 0.15s ease-in forwards; }
 }
-.app-canvas .record-list > :first-child { border-radius: var(--radius) var(--radius) 0 0; }
-.app-canvas .record-list > :last-child { border-radius: 0 0 var(--radius) var(--radius); }
-.app-canvas .record-list > :only-child { border-radius: var(--radius); }
-.app-canvas .record-list > * + * { border-top: 1px solid hsl(var(--border)); }
+
+.ui-menu { transform-origin: var(--radix-dropdown-menu-content-transform-origin); box-shadow: var(--lift); }
+.ui-menu[data-state="open"] { animation: ui-menu-in 0.26s var(--ease-out); }
+.ui-menu[data-state="closed"] { animation: ui-menu-out 0.12s ease-in forwards; }
+
+/* `scale` and `translate` are their own properties, so none of these touch the
+ * `transform` that centres a dialog. */
+@keyframes ui-fade-in { from { opacity: 0; } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+@keyframes ui-dialog-in { from { opacity: 0; scale: 0.94; translate: 0 12px; } }
+@keyframes ui-dialog-out { to { opacity: 0; scale: 0.97; } }
+@keyframes ui-sheet-in { from { translate: 0 100%; } }
+@keyframes ui-sheet-out { to { translate: 0 100%; } }
+@keyframes ui-menu-in { from { opacity: 0; scale: 0.9; translate: 0 -4px; } }
+@keyframes ui-menu-out { to { opacity: 0; scale: 0.96; } }
+
+.ui-pop { animation: art-pop 0.4s var(--ease-spring); }
+.ui-rise { animation: ui-rise 0.4s var(--ease-out) backwards; }
+@keyframes ui-rise { from { opacity: 0; translate: 0 10px; } }
+
+.ui-bar-in { animation: ui-bar-in 0.46s var(--ease-spring); }
+@keyframes ui-bar-in { from { translate: 0 130%; } }
+
+/* Height that opens and closes without measuring anything. */
+.ui-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.34s var(--ease-out), opacity 0.2s, visibility 0s 0.34s;
+}
+
+.ui-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows 0.34s var(--ease-out), opacity 0.25s 0.05s, visibility 0s;
+}
+
+.ui-reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-reveal[data-open="true"] > div {
+  overflow: visible;
+}
+
+/* A tick that is drawn, not shown. */
+.ui-tick path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+[data-state="checked"] > .ui-tick path,
+.ui-tick[data-on="true"] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.26s 0.04s var(--ease-out);
+}
+
+.ui-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: oklch(var(--foreground) / 0.06);
+}
+
+.ui-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, oklch(var(--background) / 0.6) 50%, transparent 70%);
+  animation: ui-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ui-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* Toasts (sonner), in the kit's own skin. */
+[data-sonner-toast][data-styled="true"] {
+  --normal-bg: oklch(var(--foreground));
+  --normal-text: oklch(var(--background));
+  --normal-border: transparent;
+  border: 0 !important;
+  border-radius: 1.125rem !important;
+  padding: 0.875rem 1.125rem !important;
+  font-family: inherit !important;
+  font-size: 0.9375rem !important;
+  box-shadow: 0 16px 40px -8px oklch(0.1 0.02 255 / 0.4) !important;
+}
+
+[data-sonner-toast] [data-description] {
+  color: oklch(var(--background) / 0.72) !important;
+}
+
+[data-sonner-toast][data-type="error"] {
+  --normal-bg: oklch(var(--destructive));
+  --normal-text: oklch(var(--destructive-foreground));
+}
+
+[data-sonner-toast] [data-button] {
+  height: 2rem !important;
+  border-radius: 0.625rem !important;
+  padding-inline: 0.75rem !important;
+  background: oklch(var(--background) / 0.18) !important;
+  color: inherit !important;
+  font-weight: 640 !important;
+}
+
+/* --- View transitions: only the element that travels ---------------------- */
+
+::view-transition-group(*) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+/* --- Rendered Markdown ---------------------------------------------------- */
+
+.markdown { font-size: 0.9375rem; line-height: 1.6; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown :is(p, ul, ol, blockquote) { margin: 0.625rem 0; }
+.markdown :is(h1, h2, h3) { margin: 1rem 0 0.375rem; font-weight: 680; letter-spacing: -0.015em; }
+.markdown h1 { font-size: 1.125rem; }
+.markdown ul { list-style: disc; padding-left: 1.25rem; }
+.markdown ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown li::marker { color: oklch(var(--primary)); }
+.markdown a { color: oklch(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
+.markdown code {
+  border-radius: 0.375rem;
+  background: oklch(var(--foreground) / 0.07);
+  padding: 0.125rem 0.3125rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+}
+.markdown pre { margin: 0.625rem 0; overflow-x: auto; border-radius: 0.75rem; background: oklch(var(--card)); padding: 0.875rem; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { border-left: 3px solid oklch(var(--primary) / 0.4); padding-left: 0.875rem; color: oklch(var(--muted-foreground)); }
+.markdown table { margin: 0.625rem 0; border-collapse: collapse; }
+.markdown :is(th, td) { border-bottom: 1px solid oklch(var(--border)); padding: 0.375rem 0.75rem 0.375rem 0; text-align: left; }
+
+/* --- Small utilities and platform fixes ----------------------------------- */
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.no-spinner[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* The browser's own clear button would sit next to the kit's. */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* iOS zooms into any field under 16px and never zooms back. `html` is there for
+ * specificity and nothing else: this has to beat the utilities. */
+@media (max-width: 1119px) {
+  html :is(input, select, textarea, .field-placeholder):not(.keep-font-size) { font-size: 16px; }
+}
+
+input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.dark input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.7; }
+
+/* `flex` on a date field detaches Chrome's calendar icon. iOS has no icon and
+ * cannot be measured from here, so it is left alone. */
+@supports not (-webkit-touch-callout: none) {
+  html input[type="date"] { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

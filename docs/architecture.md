@@ -16,7 +16,7 @@ componente reutilizable, no se escribe en la app, se escribe acá y se consume.
 │          @pieve/ui           │
 │  ┌────────┐  ┌────────────┐  │
 │  │ tokens │  │  preset de │  │   styles.css  →  variables CSS
-│  │  HSL   │──│  Tailwind  │  │   preset.ts   →  colores, radios, container
+│  │ OKLCH  │──│  Tailwind  │  │   preset.ts   →  colores, radios, container
 │  └────────┘  └────────────┘  │
 │  ┌────────────────────────┐  │
 │  │ primitivas  compuestos │  │   Button, Dialog… / AppShell, SearchInput…
@@ -28,7 +28,7 @@ componente reutilizable, no se escribe en la app, se escribe acá y se consume.
                │ github:IgnacioPieve/ui-kit#vX.Y.Z  (tag fijo)
    ┌───────┬───────┼───────┬────────┬─────────┐
    ▼       ▼       ▼       ▼        ▼         ▼
-invoices watchlog health groceries finance expenses
+invoices watchlog health groceries finance expenses  (y visa, tasks)
 ```
 
 ## Capas
@@ -56,15 +56,15 @@ las reglas del kit usan selector de clase (`.markdown a`, especificidad 0-1-1) y
 le ganan igual a las del preflight (`a`, 0-0-1). La única excepción es `body`,
 donde no hay conflicto porque el preflight no toca color ni fondo.
 
-### Los tokens son tripletas HSL sin `hsl()`
+### Los tokens son tripletas OKLCH sin `oklch()`
 
 ```css
-:root { --primary: 199 89% 48%; }
+:root { --success: 0.47 0.125 152; }
 ```
 
-Así Tailwind puede componer opacidad: `bg-primary/10` se expande a
-`hsl(var(--primary) / 0.1)`. Con un color ya cerrado (`#0ea5e9` o
-`hsl(199 89% 48%)`) esa composición no es posible.
+Así Tailwind puede componer opacidad: `bg-success/10` se expande a
+`oklch(var(--success) / 0.1)`. Con un color ya cerrado (`#0ea5e9`) esa
+composición no es posible.
 
 ### `borderColor.DEFAULT` en el preset
 
@@ -95,9 +95,22 @@ sensible: son componentes de UI.
 
 ### Sin dependencia de routing
 
-`AppShell` recibe `brand` como `ReactNode` en vez de un `href`. Así las apps con
-varias pantallas lo envuelven con el `<Link>` de react-router, y una de una sola
-pantalla no arrastraría un router que no usa.
+`AppShell` recibe el `Link` y la ruta actual por prop (`link`, `pathname`) y
+`brand` como `ReactNode`: el kit no importa ningún router.
+
+### La portada se dibuja con un portal
+
+`Cover` y `PageHeader` se escriben dentro de la pantalla, que es la que tiene los
+datos, pero se dibujan en el marco: arriba de la hoja en el teléfono, como un
+panel en el escritorio. `AppShell` les da el lugar por contexto
+(`shell-context.ts`). Lo mismo hace `PrimaryAction` con el dock.
+
+### El movimiento es CSS
+
+Animaciones y transiciones son CSS, con View Transitions para lo que viaja entre
+pantallas. La única librería es `@formkit/auto-animate` (`useAutoList`), porque
+animar una fila que **se va** exige retenerla en el DOM. Un motor de animación
+completo pesaría más que todo el kit para el mismo resultado.
 
 ## La trampa del `content`
 

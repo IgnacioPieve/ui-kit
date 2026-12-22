@@ -1,32 +1,26 @@
 import { useState, type ComponentType, type ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { labels } from "../labels";
-import { Badge } from "./ui/badge";
+import { useIndicator } from "../hooks/useIndicator";
 import { Button } from "./ui/button";
 
 export interface FilterToolbarProps {
-  /** El buscador. Va solo en su fila y crece: pasale `className="flex-1"`. */
+  /** The search field. Give it `className="flex-1"`. */
   search?: ReactNode;
-  /** La acción principal de la pantalla ("Agregar…"), al lado del buscador. */
+  /** An action beside the search. The main one goes in a `PrimaryAction`. */
   action?: ReactNode;
-  /** Controles siempre a la vista: los que se tocan todos los días. */
+  /** Controls always in sight: the ones used every day. */
   children?: ReactNode;
-  /**
-   * Lo que vive detrás de "Filtros": lo de vez en cuando.
-   *
-   * Cada hijo es una celda de una grilla de dos columnas (una sola en el
-   * teléfono), normalmente un `Field`. Para uno que ocupe el ancho entero —una
-   * fila de chips, un grupo largo—, `className="sm:col-span-2"`.
-   */
+  /** The occasional ones, behind "Filtros". Each child is a cell of a
+   * two-column grid; `sm:col-span-2` takes both. */
   panel?: ReactNode;
-  /** Cuántos filtros están puestos. Es el número del badge. */
+  /** How many filters are on: the number on the button. */
   activeCount?: number;
-  /** Muestra "Limpiar filtros" cuando hay alguno puesto. */
+  /** Shows "Limpiar filtros" while any is on. */
   onClear?: () => void;
-  /** Alineado a la derecha; normalmente el conteo de resultados. */
+  /** At the right; usually the result count. */
   results?: ReactNode;
-  /** El panel arranca abierto (una pantalla que es sobre todo filtrar). */
   defaultOpen?: boolean;
   filtersLabel?: string;
   clearLabel?: string;
@@ -34,18 +28,11 @@ export interface FilterToolbarProps {
 }
 
 /**
- * La barra de buscar y filtrar. Misma forma en todas las apps.
+ * Search and filter, the same way everywhere, with no box around it.
  *
- * Cinco pantallas resolvían esto cinco veces: dos `Select` sueltos en una fila,
- * una grilla de dos columnas, chips en una fila propia, un "limpiar" que
- * aparecía en una sí y en otra no. Cada una defendible sola; todas juntas,
- * cinco maneras de hacer la misma pregunta.
- *
- * El reparto es por frecuencia, no por tipo de control: **arriba lo de todos
- * los días** —el buscador, la acción principal, los dos o tres chips que se
- * tocan siempre— y **detrás de "Filtros" lo de vez en cuando**. Un filtro
- * escondido igual se anuncia: el badge del botón cuenta lo que está puesto, así
- * que una lista corta nunca es un misterio con el panel cerrado.
+ * On the phone the occasional filters open under a button. Inside a `.split`
+ * page on a wide screen the whole bar becomes a side column that stays in view,
+ * with every filter open.
  */
 export function FilterToolbar({
   search,
@@ -61,79 +48,59 @@ export function FilterToolbar({
   className,
 }: FilterToolbarProps) {
   const [open, setOpen] = useState(defaultOpen);
-  // Los chips van en su propia fila y el botón de "Filtros", el "Limpiar" y el
-  // conteo en la de abajo, siempre. Todo junto en un solo `flex-wrap`, lo que
-  // caía en cada línea dependía de cuántos chips tuviera cada app: en una
-  // entraba el conteo al lado del botón y en la otra bajaba solo, y dos
-  // pantallas con la misma barra terminaban leyéndose distinto.
-  const hasBar = Boolean(panel || results || onClear);
+  const clearable = Boolean(onClear) && activeCount > 0;
+  const hasResults = results !== undefined && results !== null;
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3",
-        className,
-      )}
-    >
-      {(search || action) && (
-        <div className="flex w-full min-w-0 items-center gap-2">
+    <div className={cn("filters", className)}>
+      {(search || action || panel) && (
+        <div className="filters-search">
           {search}
-          {action && <div className="shrink-0">{action}</div>}
+          {panel && (
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-label={filtersLabel}
+              title={filtersLabel}
+              className={cn(
+                "filters-toggle press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                open || activeCount > 0
+                  ? "bg-primary/12 text-primary"
+                  : "bg-foreground/[0.06] text-foreground hover:bg-foreground/10",
+              )}
+            >
+              <SlidersHorizontal className="h-[1.125rem] w-[1.125rem]" />
+              {activeCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                  {activeCount}
+                </span>
+              )}
+            </button>
+          )}
+          {action && <div className="filters-action shrink-0">{action}</div>}
         </div>
       )}
 
-      {children && (
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{children}</div>
+      {children && <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>}
+
+      {panel && (
+        <div className="ui-reveal filters-panel" data-open={open}>
+          <div>
+            <div className="grid gap-5 pb-2 pt-1 sm:grid-cols-2">{panel}</div>
+          </div>
+        </div>
       )}
 
-      {hasBar && (
-        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
-          {panel && (
-            <Button
-              variant={open ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setOpen(!open)}
-              aria-expanded={open}
-            >
-              <SlidersHorizontal />
-              {filtersLabel}
-              {activeCount > 0 && (
-                <Badge variant="primary">{activeCount}</Badge>
-              )}
-              <ChevronDown
-                className={cn("transition-transform", open && "rotate-180")}
-              />
-            </Button>
-          )}
-
-          {onClear && activeCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClear}
-              className="text-muted-foreground"
-            >
+      {(clearable || hasResults) && (
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3">
+          <span className="text-sm tabular-nums text-muted-foreground">{results}</span>
+          {clearable && (
+            <Button variant="ghost" size="sm" onClick={onClear} className="-mr-3 text-primary">
               <X />
               {clearLabel}
             </Button>
           )}
-
-          {results !== undefined && results !== null && (
-            <span className="ml-auto text-sm tabular-nums text-muted-foreground">
-              {results}
-            </span>
-          )}
-        </div>
-      )}
-
-      {panel && open && (
-        // La grilla la pone la barra y no cada pantalla. Las cinco apps
-        // escribían su propio `grid gap-3 sm:grid-cols-2` adentro del panel
-        // —salvo la que puso tres columnas y la que no puso ninguna—, así que
-        // el mismo panel tenía un ritmo distinto en cada una. Acá cada hijo es
-        // una celda y el call site solo dice cuáles ocupan las dos.
-        <div className="grid w-full gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2">
-          {panel}
         </div>
       )}
     </div>
@@ -143,29 +110,14 @@ export function FilterToolbar({
 export interface FilterChipProps {
   selected: boolean;
   onClick: () => void;
-  /** Emoji o icono a la izquierda. */
   icon?: ReactNode;
   children: ReactNode;
   title?: string;
   className?: string;
 }
 
-/**
- * Un filtro independiente que se prende y se apaga.
- *
- * Para conjuntos donde varias respuestas conviven —categorías, etiquetas—: cada
- * chip es su propia pregunta de sí o no. Cuando las respuestas son excluyentes
- * va `FilterChipGroup`, que las mete en una cápsula y las hace verse como lo
- * que son: una sola pregunta.
- */
-export function FilterChip({
-  selected,
-  onClick,
-  icon,
-  children,
-  title,
-  className,
-}: FilterChipProps) {
+/** An independent yes or no. For exclusive answers, `FilterChipGroup`. */
+export function FilterChip({ selected, onClick, icon, children, title, className }: FilterChipProps) {
   return (
     <button
       type="button"
@@ -173,10 +125,10 @@ export function FilterChip({
       aria-pressed={selected}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "press inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
         selected
-          ? "border-primary bg-primary/10 font-medium text-primary"
-          : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+          ? "bg-primary text-primary-foreground"
+          : "bg-foreground/[0.06] text-foreground hover:bg-foreground/10",
         className,
       )}
     >
@@ -190,33 +142,24 @@ export interface FilterChipOption<T extends string> {
   value: T;
   label: ReactNode;
   icon?: ComponentType<{ className?: string }>;
-  /** El color del texto cuando está prendida. Por defecto, el del contenido. */
+  /** The colour of the text while chosen. */
   activeClassName?: string;
   title?: string;
 }
 
 export interface FilterChipGroupProps<T extends string> {
-  /** No se ve: el grupo se lee por el fondo. Es para el lector de pantalla. */
+  /** For a screen reader. */
   label: string;
   options: FilterChipOption<T>[];
-  /** `null` es "no me importa", que es el estado natural de un filtro. */
+  /** `null` is "any", the natural state of a filter. */
   value: T | null;
   onChange: (next: T | null) => void;
   className?: string;
 }
 
 /**
- * Una pregunta y sus respuestas, en una cápsula.
- *
- * El fondo es lo que agrupa: sin él, siete chips en fila son siete opciones
- * sueltas que hay que leer enteras para entender que "Visto" y "Estrenado" no
- * son lo mismo. Adentro son excluyentes —una pregunta, una respuesta— pero
- * entre cápsulas se acumulan, que es como se piden las cosas útiles: sin ver
- * **y** estrenado es lo que puedo poner esta noche.
- *
- * Se apaga tocando la respuesta prendida, y por eso no es `ToggleGroup`: aquel
- * obliga a tener siempre una elegida, que para un filtro significa agregarle un
- * "Todos" a cada grupo — una opción más para decir que no hay filtro.
+ * One question and its answers. Tapping the chosen answer clears it, which is
+ * why this is not a `ToggleGroup`. It scrolls inside itself when it does not fit.
  */
 export function FilterChipGroup<T extends string>({
   label,
@@ -225,20 +168,18 @@ export function FilterChipGroup<T extends string>({
   onChange,
   className,
 }: FilterChipGroupProps<T>) {
+  const { container, indicator } = useIndicator<HTMLDivElement>(value);
   return (
     <div
+      ref={container}
       role="group"
       aria-label={label}
       className={cn(
-        // Scrollea adentro suyo si no entra. Cuatro respuestas de nombre largo
-        // se salen de un teléfono angosto, y una cápsula que se sale no se
-        // puede alcanzar: la última opción queda cortada contra el borde y no
-        // hay gesto que la traiga. Los chips ya son `shrink-0`, así que lo que
-        // se mueve es la cápsula y no el texto de adentro.
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1",
+        "chip-group no-scrollbar relative inline-flex max-w-full items-center overflow-x-auto rounded-[0.875rem] bg-foreground/[0.06] p-1",
         className,
       )}
     >
+      <span ref={indicator} aria-hidden className="indicator ui-thumb" />
       {options.map((option) => {
         const active = option.value === value;
         const Icon = option.icon;
@@ -247,19 +188,17 @@ export function FilterChipGroup<T extends string>({
             key={option.value}
             type="button"
             aria-pressed={active}
+            data-active={active}
             title={option.title}
             onClick={() => onChange(active ? null : option.value)}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "press relative z-[1] inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[0.6875rem] px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               active
-                ? cn(
-                    "bg-card font-semibold",
-                    option.activeClassName ?? "text-foreground",
-                  )
+                ? (option.activeClassName ?? "text-foreground")
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {Icon && <Icon className="h-3.5 w-3.5" />}
+            {Icon && <Icon className="h-4 w-4" />}
             {option.label}
           </button>
         );

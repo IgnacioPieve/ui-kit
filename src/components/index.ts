@@ -1,5 +1,26 @@
 export * from "./ui";
-export { AppShell, AppBrand, type AppShellProps, type AppBrandProps } from "./AppShell";
+export {
+  AppShell,
+  AppBrand,
+  type AppShellProps,
+  type AppBrandProps,
+  type AppNavItem,
+} from "./AppShell";
+export { Cover, CoverStat, type CoverProps, type CoverStatProps } from "./Cover";
+export { Figure, type FigureProps } from "./Figure";
+export {
+  ArtBarcode,
+  ArtColumns,
+  ArtDots,
+  ArtImage,
+  ArtProfile,
+  ArtRings,
+  ArtTracks,
+  type ArtColumnsProps,
+  type ArtDotsProps,
+} from "./art";
+export { PrimaryAction } from "./PrimaryAction";
+export { useDetailScreen } from "./shell-context";
 export { ThemeToggle, type ThemeToggleProps } from "./ThemeToggle";
 export {
   AutosaveIndicator,

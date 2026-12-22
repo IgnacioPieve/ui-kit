@@ -21,9 +21,9 @@ export class ErrorBoundary extends Component<
     return (
       <div
         role="alert"
-        className="mx-auto max-w-md space-y-4 rounded-lg border p-6 text-center"
+        className="mx-auto max-w-md space-y-4 px-6 py-16 text-center"
       >
-        <p className="font-medium">{labels.pageError}</p>
+        <p className="text-xl font-bold tracking-tight">{labels.pageError}</p>
         <Button onClick={() => window.location.reload()}>
           {labels.reload}
         </Button>

@@ -32,37 +32,12 @@ export interface DateInputProps
 }
 
 /**
- * Campo de fecha que se ve aunque esté vacío, y que se puede vaciar.
+ * A date field that is visible while empty and can be emptied.
  *
- * `input[type=date]` vacío **no muestra nada en iOS**: ni el `dd/mm/aaaa` que
- * dibujan Chrome y Firefox ni el `placeholder`, que el HTML ignora en los
- * campos de fecha. Queda un rectángulo en blanco que recién se entiende cuando
- * ya tiene una fecha adentro — y si el campo no trae un `<Label>` al lado,
- * tampoco hay forma de saber cuál de los dos es "desde" y cuál "hasta". El
- * `title` no cubre eso: en un teléfono no hay hover.
- *
- * Acá el texto lo pone el kit, en un `<span>` encima del campo, y se va al
- * enfocarlo para no taparle al usuario lo que está escribiendo. En los
- * navegadores que sí dibujan el formato nativo, el campo vacío va en
- * `text-transparent` para que no se superpongan los dos — y de paso el formato
- * queda en español en todos lados, porque el nativo lo elige el idioma del
- * navegador y no el `lang` del documento: un Chrome en inglés escribe
- * `mm/dd/yyyy` sobre una app que está entera en castellano.
- *
- * **El texto no es opcional; el que lo explica, sí.** Sin `placeholder` el
- * campo vacío dibuja igual `dd/mm/aaaa`, para que la trampa de iOS no dependa
- * de que cada call site se acuerde. Con `placeholder` dice además qué campo es
- * —"Desde", "Sin fecha"— que es lo único que un rectángulo no puede contar
- * solo, y ahí sí conviene pasarlo.
- *
- * **La X para vaciarlo también la pone el kit.** La del navegador no alcanza:
- * en Android directamente no existe, y donde existe es un blanco de toque de
- * doce píxeles, así que desde el celular no había forma de volver a "sin
- * fecha". Estaba escrita a mano en tres apps antes de vivir acá.
- *
- * Para una fecha **obligatoria** va `clearable={false}`. `<Input type="date" />`
- * pelado ya no es la alternativa recomendada para nada: no dibuja el vacío ni
- * respeta el formato del idioma de la app.
+ * iOS draws nothing inside an empty `input[type=date]`: no format, no
+ * placeholder. The kit draws the text itself, over the field, and hides it on
+ * focus. The clear button is the kit's too, because Android has none.
+ * For a date that must exist, `clearable={false}`.
  */
 export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
   (
@@ -157,7 +132,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             // se escribiría a ciegas.
             empty && "text-transparent focus:text-foreground",
             // Lugar para la X, solo cuando está.
-            showClear && (small ? "pr-8" : "pr-9"),
+            showClear && (small ? "pr-9" : "pr-11"),
             inputClassName
           )}
         />
@@ -177,7 +152,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
               // Firefox dibujan adentro del campo. Sin él un texto largo le
               // pasa por debajo —"Fecha de compra" terminaba pegado al
               // calendario— en vez de cortarse con puntos suspensivos.
-              small ? "left-2 right-7 text-xs" : "left-3 right-9 text-sm"
+              small ? "left-2.5 right-7 text-sm" : "left-3.5 right-9 text-[0.9375rem]"
             )}
           >
             {placeholderText}

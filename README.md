@@ -10,6 +10,13 @@ se haga **en un solo lugar** y llegue a todas.
 - Código en inglés, textos de UI en español.
 - React 18 + TypeScript + Tailwind 3.
 
+## Cómo se ven las apps
+
+Cada pantalla abre con una **portada**: el color pleno de la app, el número por el
+que uno entró y un dibujo hecho con sus propios datos. Debajo, el contenido va en
+una hoja tranquila: filas separadas por líneas, sin cajas dentro de cajas. Color
+arriba, silencio abajo.
+
 ## Requisitos
 
 - Docker (no hace falta Node en el host).
@@ -22,7 +29,7 @@ se haga **en un solo lugar** y llegue a todas.
 // frontend/package.json
 {
   "dependencies": {
-    "@pieve/ui": "github:IgnacioPieve/ui-kit#v0.1.0"
+    "@pieve/ui": "github:IgnacioPieve/ui-kit#v1.0.0"
   }
 }
 ```
@@ -65,11 +72,11 @@ import { AppShell, AppBrand, Button, SearchInput, ThemeToggle } from "@pieve/ui"
 
 | Módulo | Contenido |
 |---|---|
-| `styles.css` | Tokens HSL (claro/oscuro), estilos de `body`, `.markdown`, `.no-spinner`. |
+| `styles.css` | Tokens OKLCH (claro/oscuro, un color por app), la tipografía, el marco, la portada y las animaciones. |
 | `preset` | Preset de Tailwind + `defineAppConfig`. |
-| `ui/` | `Button` `Input` `Textarea` `Label` `Select` `Switch` `Card` `Badge` `Dialog` `DropdownMenu` `Skeleton` `Spinner` `Toaster`. |
-| Compuestos | `AppShell` `AppBrand` `ThemeToggle` `SearchInput` `DateInput` `EmptyState` `ConfirmDialog` `Collapsible` `CopyButton` `Markdown` `Autocomplete` `FileDropzone` `FilePreview` `SectionHeading` `MonthHeading` `InfiniteScrollTrigger`. |
-| Hooks | `useTheme` `useDebounce` `useClickOutside`. |
+| `ui/` | `Button` `Input` `Textarea` `Label` `Select` `Switch` `Card` `Badge` `Dialog` `Sheet` `DropdownMenu` `Skeleton` `Spinner` `Toaster`. |
+| Compuestos | `Cover` `Figure` `Art*` `PrimaryAction` `PageHeader` `FilterToolbar` `AppShell` `AppBrand` `ThemeToggle` `SearchInput` `DateInput` `EmptyState` `ConfirmDialog` `Collapsible` `CopyButton` `Markdown` `Autocomplete` `FileDropzone` `FilePreview` `SectionHeading` `MonthHeading` `InfiniteScrollTrigger`. |
+| Hooks | `useTheme` `useAutoList` `useAutosave` `useMediaQuery` `useDebounce` `useClickOutside`. |
 | Lib | `cn`, fechas, `formatCurrency`, `formatFileSize`, `fileKind`, `copyToClipboard`, `downloadBlob`, `genId`. |
 | HTTP | `createHttpClient` — cliente `fetch` tipado que entiende los errores de FastAPI. Con `{ trace: true }` loguea toda la conversación por consola. |
 
@@ -104,3 +111,5 @@ trabajen en el repo, ver [`CLAUDE.md`](CLAUDE.md).
 - [health](https://github.com/IgnacioPieve/health) — registros médicos.
 - [groceries](https://github.com/IgnacioPieve/groceries) — tickets de supermercado.
 - [finance](https://github.com/IgnacioPieve/finance) — tablero de solvencia proyectada.
+- [visa](https://github.com/IgnacioPieve/Visa) — copia de Mis Tarjetas.
+- [tasks](https://github.com/IgnacioPieve/tasks) — recordatorios.

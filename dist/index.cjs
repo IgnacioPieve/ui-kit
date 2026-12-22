@@ -12,9 +12,11 @@ var CheckboxPrimitive = require('@radix-ui/react-checkbox');
 var DialogPrimitive = require('@radix-ui/react-dialog');
 var DropdownMenuPrimitive = require('@radix-ui/react-dropdown-menu');
 var sonner = require('sonner');
+var reactDom = require('react-dom');
 var ReactMarkdown = require('react-markdown');
 var remarkGfm = require('remark-gfm');
 var reactDropzone = require('react-dropzone');
+var react = require('@formkit/auto-animate/react');
 
 function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
 
@@ -49,23 +51,23 @@ function cn(...inputs) {
   return tailwindMerge.twMerge(clsx.clsx(inputs));
 }
 var buttonVariants = classVarianceAuthority.cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center press gap-2 whitespace-nowrap rounded-[0.875rem] text-[0.9375rem] font-semibold tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline: "ui-outline border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+        secondary: "ui-secondary bg-secondary text-secondary-foreground hover:bg-accent",
+        ghost: "ui-ghost hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline"
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-6",
-        icon: "h-10 w-10",
-        "icon-sm": "h-8 w-8"
+        default: "h-11 px-5",
+        sm: "h-9 rounded-xl px-3 text-sm",
+        lg: "h-[3.25rem] rounded-2xl px-6 text-base",
+        icon: "h-11 w-11",
+        "icon-sm": "h-9 w-9 rounded-xl"
       }
     },
     defaultVariants: {
@@ -89,50 +91,21 @@ var Button = React12__namespace.forwardRef(
 );
 Button.displayName = "Button";
 var inputVariants = classVarianceAuthority.cva(
-  // Las flechitas de `type="number"` se esconden siempre: en un formulario real
-  // nadie suma un precio de a uno, y en una tabla de veinte filas son veinte
-  // pares de flechas tapando el valor. Se sigue escribiendo y validando como
-  // número; lo único que se va es el spinner.
-  "flex w-full rounded-md bg-transparent text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:text-sm file:font-medium [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+  // No number spinners: nobody adds up a price one peso at a time.
+  "flex w-full rounded-[0.875rem] bg-transparent text-[0.9375rem] transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:text-sm file:font-medium [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
   {
     variants: {
       variant: {
-        default: "border border-input bg-card",
-        /**
-         * Sin borde hasta que se lo apunta o se lo edita.
-         *
-         * Para tablas donde cada celda es editable: con el borde permanente,
-         * veinte filas son doscientos rectángulos compitiendo por atención y no
-         * se lee ninguna. El contenido queda al frente y el campo aparece
-         * cuando hace falta.
-         */
+        default: "border border-input bg-background",
+        /** No border until it is pointed at or edited: for editable tables. */
         ghost: "border border-transparent hover:border-input focus-visible:border-input",
-        /**
-         * Sin caja: ni borde, ni fondo, ni anillo de foco.
-         *
-         * Para un campo que **es** el contenido —el monto gigante de una
-         * pantalla de alta, el nombre de una fila que se edita en el lugar—,
-         * donde el rectángulo del campo compite con el dato en vez de ayudarlo.
-         *
-         * **Existe porque apagar el anillo a mano no funciona.** Escribir
-         * `focus-visible:ring-0` parece obvio y deja un anillo igual: Tailwind
-         * dibuja el anillo con `calc(ancho + offset)`, así que con el offset de
-         * 2px de la base queda uno de 2px del color primario, y abajo el del
-         * offset, del color del fondo. Dos sombras del mismo tamaño pisándose,
-         * que en Safari se ve como un borde raro con las esquinas sucias. Hay
-         * que apagar **las dos** (`ring-0` y `ring-offset-0`), y eso es lo que
-         * hace esta variante.
-         *
-         * **No trae indicación de foco propia**: ese es el trato. Quien la usa
-         * tiene que darla desde afuera —`focus-within:ring-2` en el contenedor,
-         * o un `focus-visible:bg-*` en el campo—, o el teclado se queda sin
-         * saber dónde está.
-         */
-        bare: "border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+        /** No box and no focus ring: for a field that **is** the content. Whoever
+         * uses it owes the keyboard a focus mark (`focus-within:ring-2` outside). */
+        bare: "border-0 bg-transparent shadow-none focus-visible:ring-0"
       },
       inputSize: {
-        default: "h-10 px-3 py-2",
-        sm: "h-8 px-2 py-1 text-xs"
+        default: "h-11 px-3.5 py-2",
+        sm: "h-9 rounded-xl px-2.5 py-1 text-sm"
       }
     },
     defaultVariants: { variant: "default", inputSize: "default" }
@@ -155,7 +128,7 @@ var Textarea = React12__namespace.forwardRef(({ className, ...props }, ref) => /
   {
     ref,
     className: cn(
-      "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-[88px] w-full rounded-[0.875rem] border border-input bg-background px-3.5 py-2.5 text-[0.9375rem] leading-relaxed transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50",
       className
     ),
     ...props
@@ -167,7 +140,7 @@ var Label = React12__namespace.forwardRef(({ className, ...props }, ref) => /* @
   {
     ref,
     className: cn(
-      "text-sm font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+      "text-sm font-semibold leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
       className
     ),
     ...props
@@ -180,14 +153,14 @@ var Select = React12__namespace.forwardRef(({ className, children, ...props }, r
     {
       ref,
       className: cn(
-        "flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-9 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-11 w-full appearance-none truncate rounded-[0.875rem] border border-input bg-background px-3.5 py-2 pr-10 text-[0.9375rem] transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50",
         className
       ),
       ...props,
       children
     }
   ),
-  /* @__PURE__ */ jsxRuntime.jsx(lucideReact.ChevronDown, { className: "pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" })
+  /* @__PURE__ */ jsxRuntime.jsx(lucideReact.ChevronDown, { className: "pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" })
 ] }));
 Select.displayName = "Select";
 var Switch = React12__namespace.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
@@ -195,7 +168,7 @@ var Switch = React12__namespace.forwardRef(({ className, ...props }, ref) => /* 
   {
     ref,
     className: cn(
-      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
+      "peer relative inline-flex h-[1.875rem] w-[3.125rem] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 after:absolute after:-inset-2 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
       className
     ),
     ...props,
@@ -203,7 +176,7 @@ var Switch = React12__namespace.forwardRef(({ className, ...props }, ref) => /* 
       SwitchPrimitive__namespace.Thumb,
       {
         className: cn(
-          "pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+          "pointer-events-none block h-[1.625rem] w-[1.625rem] rounded-full bg-white shadow-[0_1px_4px_rgb(0_0_0/0.28)] transition-transform duration-500 ease-[var(--ease-spring)] data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
         )
       }
     )
@@ -215,11 +188,11 @@ var Checkbox = React12__namespace.forwardRef(({ className, ...props }, ref) => /
   {
     ref,
     className: cn(
-      "peer h-4 w-4 shrink-0 rounded-[4px] border border-input ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
+      "peer press relative h-5 w-5 shrink-0 rounded-[7px] border-2 border-input ring-offset-background after:absolute after:-inset-2.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
       className
     ),
     ...props,
-    children: /* @__PURE__ */ jsxRuntime.jsx(CheckboxPrimitive__namespace.Indicator, { className: "flex items-center justify-center text-current", children: props.checked === "indeterminate" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Minus, { className: "h-3 w-3", strokeWidth: 3 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "h-3 w-3", strokeWidth: 3 }) })
+    children: /* @__PURE__ */ jsxRuntime.jsx(CheckboxPrimitive__namespace.Indicator, { className: "flex items-center justify-center text-current", children: props.checked === "indeterminate" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Minus, { className: "h-3.5 w-3.5", strokeWidth: 3 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "ui-tick h-3.5 w-3.5", strokeWidth: 3.5 }) })
   }
 ));
 Checkbox.displayName = "Checkbox";
@@ -231,8 +204,8 @@ var Card = React12__namespace.forwardRef(
       {
         ref,
         className: cn(
-          "rounded-xl border bg-card text-card-foreground",
-          interactive && "block cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "ui-card rounded-2xl bg-card text-card-foreground",
+          interactive && "press block cursor-pointer hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:!scale-[0.99]",
           className
         ),
         ...props
@@ -245,7 +218,7 @@ var CardHeader = React12__namespace.forwardRef(({ className, ...props }, ref) =>
   "div",
   {
     ref,
-    className: cn("flex flex-col space-y-1.5 p-6", className),
+    className: cn("flex flex-col space-y-1.5 p-5", className),
     ...props
   }
 ));
@@ -259,28 +232,28 @@ var CardTitle = React12__namespace.forwardRef(({ className, ...props }, ref) => 
   }
 ));
 CardTitle.displayName = "CardTitle";
-var CardContent = React12__namespace.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx("div", { ref, className: cn("p-6 pt-0", className), ...props }));
+var CardContent = React12__namespace.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx("div", { ref, className: cn("p-5 pt-0", className), ...props }));
 CardContent.displayName = "CardContent";
 var CardFooter = React12__namespace.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   "div",
   {
     ref,
-    className: cn("flex items-center p-6 pt-0", className),
+    className: cn("flex items-center p-5 pt-0", className),
     ...props
   }
 ));
 CardFooter.displayName = "CardFooter";
 var badgeVariants = classVarianceAuthority.cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
+  "ui-badge inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "border-transparent bg-secondary text-secondary-foreground",
-        primary: "border-transparent bg-primary/10 text-primary",
-        success: "border-transparent bg-success/10 text-success",
-        warning: "border-transparent bg-warning/10 text-warning",
+        primary: "border-transparent bg-primary/12 text-primary",
+        success: "border-transparent bg-success/12 text-success",
+        warning: "border-transparent bg-warning/15 text-warning",
         destructive: "border-transparent bg-destructive/10 text-destructive",
-        outline: "text-muted-foreground"
+        outline: "border-input text-muted-foreground"
       }
     },
     defaultVariants: { variant: "default" }
@@ -302,7 +275,7 @@ var Progress = React12__namespace.forwardRef(
         "aria-valuemin": 0,
         "aria-valuemax": max,
         className: cn(
-          "h-1.5 w-full overflow-hidden rounded-full bg-secondary",
+          "h-1.5 w-full overflow-hidden rounded-full bg-foreground/10",
           className
         ),
         ...props,
@@ -310,7 +283,7 @@ var Progress = React12__namespace.forwardRef(
           "div",
           {
             className: cn(
-              "h-full rounded-full transition-all",
+              "h-full rounded-full transition-[width,background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
               complete ? "bg-success" : "bg-primary"
             ),
             style: { width: `${percent}%` }
@@ -321,6 +294,40 @@ var Progress = React12__namespace.forwardRef(
   }
 );
 Progress.displayName = "Progress";
+function useIndicator(active) {
+  const container = React12.useRef(null);
+  const indicator = React12.useRef(null);
+  React12.useLayoutEffect(() => {
+    const root = container.current;
+    const pill = indicator.current;
+    if (!root || !pill) return;
+    let frame = 0;
+    const place = () => {
+      const target = root.querySelector('[data-active="true"]');
+      if (!target) {
+        pill.dataset.ready = "false";
+        pill.dataset.animate = "false";
+        return;
+      }
+      pill.style.width = `${target.offsetWidth}px`;
+      pill.style.height = `${target.offsetHeight}px`;
+      pill.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+      if (pill.dataset.ready !== "true") {
+        pill.dataset.ready = "true";
+        frame = requestAnimationFrame(() => pill.dataset.animate = "true");
+      }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(root);
+    for (const child of root.children) if (child !== pill) observer.observe(child);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [active]);
+  return { container, indicator };
+}
 function ToggleGroup({
   value,
   onChange,
@@ -330,43 +337,49 @@ function ToggleGroup({
   className,
   label
 }) {
-  return /* @__PURE__ */ jsxRuntime.jsx(
+  const { container, indicator } = useIndicator(value);
+  return /* @__PURE__ */ jsxRuntime.jsxs(
     "div",
     {
+      ref: container,
       role: "group",
       "aria-label": label,
       className: cn(
-        "inline-flex items-center gap-1 rounded-lg bg-muted p-1",
+        "relative inline-flex items-center rounded-[0.875rem] bg-foreground/[0.06] p-1",
         block && "flex w-full",
         className
       ),
-      children: options.map((option) => {
-        const selected = option.value === value;
-        return /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
-          {
-            type: "button",
-            title: option.title,
-            "aria-label": option.title,
-            "aria-pressed": selected,
-            disabled: option.disabled,
-            onClick: () => onChange(option.value),
-            className: cn(
-              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
-              size === "sm" ? "h-7 px-2 text-xs" : "h-8 px-3 text-sm",
-              block && "flex-1",
-              selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            ),
-            children: option.label
-          },
-          option.value
-        );
-      })
+      children: [
+        /* @__PURE__ */ jsxRuntime.jsx("span", { ref: indicator, "aria-hidden": true, className: "indicator ui-thumb" }),
+        options.map((option) => {
+          const selected = option.value === value;
+          return /* @__PURE__ */ jsxRuntime.jsx(
+            "button",
+            {
+              type: "button",
+              title: option.title,
+              "aria-label": option.title,
+              "aria-pressed": selected,
+              "data-active": selected,
+              disabled: option.disabled,
+              onClick: () => onChange(option.value),
+              className: cn(
+                "press relative z-[1] inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[0.6875rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
+                size === "sm" ? "h-9 min-w-10 px-3 text-sm" : "h-10 min-w-11 px-4 text-[0.9375rem]",
+                block && "flex-1",
+                selected ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              ),
+              children: option.label
+            },
+            option.value
+          );
+        })
+      ]
     }
   );
 }
 function Skeleton({ className, ...props }) {
-  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("animate-pulse rounded-md bg-muted", className), ...props });
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("ui-skeleton rounded-2xl", className), ...props });
 }
 function Spinner({ className }) {
   return /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Loader2, { className: cn("h-5 w-5 animate-spin text-primary", className) });
@@ -414,7 +427,7 @@ var DialogOverlay = React12__namespace.forwardRef(({ className, ...props }, ref)
   {
     ref,
     className: cn(
-      "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "ui-overlay fixed inset-0 z-50",
       className
     ),
     ...props
@@ -435,13 +448,13 @@ var DialogContent = React12__namespace.forwardRef(({ className, children, hideCl
         onOpenAutoFocus?.(event);
       },
       className: cn(
-        "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border bg-card p-4 sm:p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2 rounded-lg",
+        "ui-dialog fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 text-popover-foreground shadow-[var(--lift)] focus:outline-none sm:p-6",
         className
       ),
       ...props,
       children: [
         children,
-        !hideClose && /* @__PURE__ */ jsxRuntime.jsxs(DialogPrimitive__namespace.Close, { className: "absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2", children: [
+        !hideClose && /* @__PURE__ */ jsxRuntime.jsxs(DialogPrimitive__namespace.Close, { className: "press absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground after:absolute after:-inset-1 after:content-[''] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", children: [
           /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { className: "h-4 w-4" }),
           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "sr-only", children: labels.close })
         ] })
@@ -456,7 +469,7 @@ var DialogHeader = ({
 }) => /* @__PURE__ */ jsxRuntime.jsx(
   "div",
   {
-    className: cn("flex flex-col space-y-1.5 pr-8 text-left", className),
+    className: cn("flex flex-col space-y-1.5 pr-10 text-left", className),
     ...props
   }
 );
@@ -480,7 +493,7 @@ var DialogTitle = React12__namespace.forwardRef(({ className, ...props }, ref) =
   {
     ref,
     className: cn(
-      "text-lg font-semibold leading-none tracking-tight",
+      "text-xl font-bold leading-tight tracking-tight",
       className
     ),
     ...props
@@ -491,7 +504,7 @@ var DialogDescription = React12__namespace.forwardRef(({ className, ...props }, 
   DialogPrimitive__namespace.Description,
   {
     ref,
-    className: cn("text-sm text-muted-foreground", className),
+    className: cn("text-[0.9375rem] leading-snug text-muted-foreground", className),
     ...props
   }
 ));
@@ -499,8 +512,43 @@ DialogDescription.displayName = "DialogDescription";
 var Sheet = DialogPrimitive__namespace.Root;
 var SheetTrigger = DialogPrimitive__namespace.Trigger;
 var SheetClose = DialogPrimitive__namespace.Close;
-var SheetContent = React12__namespace.forwardRef(
-  ({ className, children, size = "auto", hideClose, onOpenAutoFocus, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(DialogPrimitive__namespace.Portal, { children: [
+function useDragToClose(close) {
+  const drag = React12__namespace.useRef(null);
+  const end = (event) => {
+    const start = drag.current;
+    if (!start) return;
+    drag.current = null;
+    const sheet = event.currentTarget;
+    const speed = start.moved / Math.max(1, performance.now() - start.time);
+    if (event.type === "pointerup" && (start.moved > 120 || start.moved > 30 && speed > 0.6)) {
+      close();
+      return;
+    }
+    sheet.style.transition = "translate 0.32s var(--ease-out)";
+    sheet.style.translate = "";
+  };
+  return {
+    onPointerDown: (event) => {
+      const target = event.target;
+      if (event.pointerType === "mouse" || window.innerWidth >= 640) return;
+      if (!target.closest("[data-grab]") || target.closest("button, a, input, textarea, select")) return;
+      drag.current = { y: event.clientY, time: performance.now(), moved: 0 };
+      event.currentTarget.style.transition = "none";
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    onPointerMove: (event) => {
+      if (!drag.current) return;
+      drag.current.moved = Math.max(0, event.clientY - drag.current.y);
+      event.currentTarget.style.translate = `0 ${drag.current.moved}px`;
+    },
+    onPointerUp: end,
+    onPointerCancel: end
+  };
+}
+var SheetContent = React12__namespace.forwardRef(({ className, children, size = "auto", hideClose, onOpenAutoFocus, ...props }, ref) => {
+  const closer = React12__namespace.useRef(null);
+  const drag = useDragToClose(() => closer.current?.click());
+  return /* @__PURE__ */ jsxRuntime.jsxs(DialogPrimitive__namespace.Portal, { children: [
     /* @__PURE__ */ jsxRuntime.jsx(DialogOverlay, {}),
     /* @__PURE__ */ jsxRuntime.jsxs(
       DialogPrimitive__namespace.Content,
@@ -509,83 +557,66 @@ var SheetContent = React12__namespace.forwardRef(
         onOpenAutoFocus: (event) => {
           event.preventDefault();
           const content = event.currentTarget;
-          if (content && !content.contains(document.activeElement))
-            content.focus();
+          if (content && !content.contains(document.activeElement)) content.focus();
           onOpenAutoFocus?.(event);
         },
+        ...drag,
         className: cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg duration-200 focus:outline-none",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-          // Teléfono: pegada abajo, sube desde abajo. El padding inferior
-          // respeta la barra de inicio del iPhone.
-          "inset-x-0 bottom-0 border-t px-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-          "data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-          size === "full" ? "top-0 pt-[max(0.75rem,env(safe-area-inset-top))]" : "max-h-[92dvh] rounded-t-2xl pt-3",
-          // Desde `sm`: el diálogo de siempre. El desplazamiento de centrado va
-          // también en la animación: `animate-in` escribe el `transform` entero,
-          // y sin esto la hoja entra media caja corrida (ver Traps).
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border sm:p-6",
-          size === "full" ? "sm:h-[min(40rem,85dvh)]" : "sm:max-h-[85dvh]",
-          "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95",
-          "sm:data-[state=open]:slide-in-from-left-1/2 sm:data-[state=open]:slide-in-from-top-1/2",
-          "sm:data-[state=closed]:slide-out-to-left-1/2 sm:data-[state=closed]:slide-out-to-top-1/2",
+          "ui-sheet fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 bg-popover px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground focus:outline-none",
+          size === "full" ? "top-0 pt-[max(0.75rem,env(safe-area-inset-top))]" : "max-h-[92dvh] rounded-t-[1.75rem] pt-2.5",
+          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6",
+          size === "full" ? "sm:h-[min(42rem,88dvh)]" : "sm:max-h-[88dvh]",
           className
         ),
         ...props,
         children: [
-          size === "auto" && /* @__PURE__ */ jsxRuntime.jsx(
-            "div",
-            {
-              "aria-hidden": true,
-              className: "mx-auto -mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden"
-            }
-          ),
+          size === "auto" && /* @__PURE__ */ jsxRuntime.jsx("div", { "data-grab": true, "aria-hidden": true, className: "-mx-5 -mb-3 -mt-2.5 flex shrink-0 touch-none justify-center pb-3 pt-2.5 sm:hidden", children: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "h-[5px] w-10 rounded-full bg-foreground/20" }) }),
           children,
-          !hideClose && /* @__PURE__ */ jsxRuntime.jsxs(DialogPrimitive__namespace.Close, { className: "absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2", children: [
-            /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { className: "h-4 w-4" }),
-            /* @__PURE__ */ jsxRuntime.jsx("span", { className: "sr-only", children: labels.close })
-          ] })
+          /* @__PURE__ */ jsxRuntime.jsxs(
+            DialogPrimitive__namespace.Close,
+            {
+              ref: closer,
+              className: cn(
+                "press absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground after:absolute after:-inset-1 after:content-[''] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                size === "full" && "top-[max(0.875rem,env(safe-area-inset-top))] sm:top-3.5",
+                hideClose && "hidden"
+              ),
+              children: [
+                /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { className: "h-4 w-4" }),
+                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "sr-only", children: labels.close })
+              ]
+            }
+          )
         ]
       }
     )
-  ] })
-);
+  ] });
+});
 SheetContent.displayName = "SheetContent";
-var SheetHeader = ({
-  className,
-  ...props
-}) => /* @__PURE__ */ jsxRuntime.jsx(
+var SheetHeader = ({ className, ...props }) => /* @__PURE__ */ jsxRuntime.jsx(
   "div",
   {
-    className: cn("flex shrink-0 flex-col gap-1 pr-10 text-left", className),
+    "data-grab": true,
+    className: cn("flex shrink-0 touch-none flex-col gap-1 pr-10 text-left sm:touch-auto", className),
     ...props
   }
 );
 SheetHeader.displayName = "SheetHeader";
-var SheetBody = ({
-  className,
-  ...props
-}) => /* @__PURE__ */ jsxRuntime.jsx(
+var SheetBody = ({ className, ...props }) => /* @__PURE__ */ jsxRuntime.jsx(
   "div",
   {
     className: cn(
-      "-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:-mx-6 sm:px-6",
+      "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:-mx-6 sm:px-6",
       className
     ),
     ...props
   }
 );
 SheetBody.displayName = "SheetBody";
-var SheetFooter = ({
-  className,
-  ...props
-}) => /* @__PURE__ */ jsxRuntime.jsx(
+var SheetFooter = ({ className, ...props }) => /* @__PURE__ */ jsxRuntime.jsx(
   "div",
   {
-    className: cn(
-      "flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-      className
-    ),
+    className: cn("flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end", className),
     ...props
   }
 );
@@ -594,7 +625,7 @@ var SheetTitle = React12__namespace.forwardRef(({ className, ...props }, ref) =>
   DialogPrimitive__namespace.Title,
   {
     ref,
-    className: cn("text-lg font-semibold leading-tight", className),
+    className: cn("text-xl font-bold leading-tight tracking-tight", className),
     ...props
   }
 ));
@@ -603,7 +634,7 @@ var SheetDescription = React12__namespace.forwardRef(({ className, ...props }, r
   DialogPrimitive__namespace.Description,
   {
     ref,
-    className: cn("text-sm text-muted-foreground", className),
+    className: cn("text-[0.9375rem] leading-snug text-muted-foreground", className),
     ...props
   }
 ));
@@ -618,7 +649,7 @@ var DropdownMenuContent = React12__namespace.forwardRef(({ className, sideOffset
     ref,
     sideOffset,
     className: cn(
-      "z-50 min-w-[12rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "ui-menu z-50 min-w-[12rem] overflow-hidden rounded-[1.125rem] bg-popover p-1.5 text-popover-foreground",
       className
     ),
     ...props
@@ -630,7 +661,7 @@ var DropdownMenuItem = React12__namespace.forwardRef(({ className, ...props }, r
   {
     ref,
     className: cn(
-      "relative flex cursor-pointer select-none items-center gap-3 rounded-sm px-2 py-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+      "relative flex cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
       className
     ),
     ...props
@@ -642,7 +673,7 @@ var DropdownMenuSubTrigger = React12__namespace.forwardRef(({ className, childre
   {
     ref,
     className: cn(
-      "flex cursor-pointer select-none items-center gap-3 rounded-sm px-2 py-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0",
+      "flex cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0",
       className
     ),
     ...props,
@@ -658,7 +689,7 @@ var DropdownMenuSubContent = React12__namespace.forwardRef(({ className, ...prop
   {
     ref,
     className: cn(
-      "z-50 min-w-[10rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "ui-menu z-50 min-w-[10rem] overflow-hidden rounded-[1.125rem] bg-popover p-1.5 text-popover-foreground",
       className
     ),
     ...props
@@ -669,7 +700,7 @@ var DropdownMenuLabel = React12__namespace.forwardRef(({ className, ...props }, 
   DropdownMenuPrimitive__namespace.Label,
   {
     ref,
-    className: cn("px-2 py-1.5 text-xs font-semibold text-muted-foreground", className),
+    className: cn("px-3 py-1.5 text-xs font-semibold text-muted-foreground", className),
     ...props
   }
 ));
@@ -678,106 +709,86 @@ var DropdownMenuSeparator = React12__namespace.forwardRef(({ className, ...props
   DropdownMenuPrimitive__namespace.Separator,
   {
     ref,
-    className: cn("-mx-1 my-1 h-px bg-border", className),
+    className: cn("mx-3 my-1.5 h-px bg-border", className),
     ...props
   }
 ));
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 function Toaster() {
-  return /* @__PURE__ */ jsxRuntime.jsx(sonner.Toaster, { position: "top-center", theme: "system", richColors: true });
+  return /* @__PURE__ */ jsxRuntime.jsx(sonner.Toaster, { position: "top-center", offset: "max(1rem, env(safe-area-inset-top))" });
 }
-function AppBrand({ icon: Icon, title, className }) {
-  return /* @__PURE__ */ jsxRuntime.jsxs(
-    "span",
-    {
-      className: cn("flex min-w-0 items-center gap-2 font-semibold", className),
-      children: [
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "h-5 w-5" }) }),
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-xl tracking-tight", children: title })
-      ]
-    }
+function useMediaQuery(query) {
+  const subscribe2 = React12.useCallback(
+    (notify) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", notify);
+      return () => media.removeEventListener("change", notify);
+    },
+    [query]
+  );
+  return React12.useSyncExternalStore(
+    subscribe2,
+    () => window.matchMedia(query).matches,
+    () => false
   );
 }
-function AppShell({
-  brand,
-  nav,
-  actions,
-  children,
-  className
-}) {
-  const headerRef = React12.useRef(null);
+var PHONE = "(max-width: 767px)";
+var positions = /* @__PURE__ */ new Map();
+var entryKey = () => window.history.state?.key ?? "first";
+function useScrollMemory(pathname) {
+  const entry = React12.useRef(entryKey());
+  const path = React12.useRef(pathname);
+  const frame = React12.useRef(0);
   React12.useEffect(() => {
-    const icon = document.querySelector(
-      'link[rel="apple-touch-icon"][data-light-icon][data-dark-icon]'
-    );
-    if (!icon) return;
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const updateIcon = () => {
-      icon.href = scheme.matches ? icon.dataset.darkIcon : icon.dataset.lightIcon;
+    window.history.scrollRestoration = "manual";
+    const remember = () => positions.set(entry.current, window.scrollY);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame.current);
+      window.removeEventListener("scroll", remember);
     };
-    updateIcon();
-    scheme.addEventListener("change", updateIcon);
-    return () => scheme.removeEventListener("change", updateIcon);
   }, []);
-  React12.useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-    const updateHeight = () => header.parentElement?.style.setProperty(
-      "--app-header-height",
-      `${header.getBoundingClientRect().height}px`
-    );
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, []);
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "app-canvas min-h-dvh bg-background", children: [
-    /* @__PURE__ */ jsxRuntime.jsx(
-      "a",
-      {
-        href: "#main-content",
-        className: "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground",
-        children: labels.skipToContent
-      }
-    ),
-    /* @__PURE__ */ jsxRuntime.jsx(
-      "header",
-      {
-        ref: headerRef,
-        className: "app-header sticky top-0 z-30 border-b bg-card/95 backdrop-blur",
-        children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "container flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("div", { className: "order-1 mr-auto flex min-w-0 items-center", children: brand }),
-          actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "order-2 flex flex-wrap items-center justify-end gap-1 sm:order-3", children: actions }),
-          nav && // El `-mx-4 px-4` es el padding del container: en el teléfono deja
-          // que los links scrolleen de borde a borde en vez de cortarse
-          // contra un margen.
-          /* @__PURE__ */ jsxRuntime.jsx(
-            "nav",
-            {
-              "aria-label": labels.mainNavigation,
-              className: "no-scrollbar order-3 -mx-4 flex w-full items-center gap-1 overflow-x-auto overscroll-x-contain px-4 sm:order-2 sm:mx-0 sm:w-auto sm:px-0 [&>*]:shrink-0",
-              children: nav
-            }
-          )
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntime.jsx(
-      "main",
-      {
-        id: "main-content",
-        tabIndex: -1,
-        className: cn(
-          "container min-w-0 py-4 outline-none sm:py-5 md:py-6",
-          className
-        ),
-        children
-      }
-    )
-  ] });
+  React12.useLayoutEffect(() => {
+    const key = entryKey();
+    if (key === entry.current && pathname === path.current) return;
+    entry.current = key;
+    if (pathname === path.current) {
+      positions.set(key, window.scrollY);
+      return;
+    }
+    path.current = pathname;
+    cancelAnimationFrame(frame.current);
+    const target = positions.get(key) ?? 0;
+    window.scrollTo(0, target);
+    if (target === 0) return;
+    const start = performance.now();
+    const retry = () => {
+      if (Math.abs(window.scrollY - target) < 2 || performance.now() - start > 700) return;
+      window.scrollTo(0, target);
+      frame.current = requestAnimationFrame(retry);
+    };
+    frame.current = requestAnimationFrame(retry);
+  });
 }
+function withViewTransition(update, arrival) {
+  const doc = document;
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return Promise.resolve();
+  }
+  return doc.startViewTransition(async () => {
+    reactDom.flushSync(update);
+    const limit = performance.now() + 350;
+    while (arrival && !document.querySelector(arrival) && performance.now() < limit)
+      await new Promise((resolve) => setTimeout(resolve, 16));
+  }).finished.catch(() => void 0);
+}
+
+// src/hooks/useTheme.ts
 var STORAGE_KEY = "pieve-theme";
-function getInitialTheme() {
+var listeners = /* @__PURE__ */ new Set();
+var current = null;
+function initialTheme() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark") return stored;
@@ -785,34 +796,398 @@ function getInitialTheme() {
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
+var getTheme = () => current ??= initialTheme();
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+function paintBrowserBar() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!meta || !context) return;
+  const field = getComputedStyle(document.documentElement).getPropertyValue("--field").trim();
+  context.fillStyle = `oklch(${field})`;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  meta.removeAttribute("media");
+  meta.content = `rgb(${r}, ${g}, ${b})`;
+}
+function apply(theme) {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.style.colorScheme = theme;
+  paintBrowserBar();
+}
 function useTheme() {
-  const [theme, setTheme] = React12.useState(getInitialTheme);
-  React12.useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
+  const theme = React12.useSyncExternalStore(subscribe, getTheme, () => "light");
+  React12.useLayoutEffect(() => apply(theme), [theme]);
+  const setTheme = React12.useCallback((next) => {
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
     }
-  }, [theme]);
-  const toggle = React12.useCallback(() => {
-    setTheme((t) => t === "dark" ? "light" : "dark");
+    void withViewTransition(() => {
+      current = next;
+      apply(next);
+      for (const listener of listeners) listener();
+    });
   }, []);
+  const toggle = React12.useCallback(() => setTheme(getTheme() === "dark" ? "light" : "dark"), [setTheme]);
   return { theme, setTheme, toggle };
+}
+var ShellContext = React12.createContext(null);
+var useShell = () => React12.useContext(ShellContext);
+function useDetailScreen(active = true) {
+  const setDetail = useShell()?.setDetail;
+  React12.useLayoutEffect(() => {
+    if (!active || !setDetail) return;
+    setDetail(true);
+    return () => setDetail(false);
+  }, [active, setDetail]);
+}
+function AppBrand({ icon: Icon, title, className }) {
+  return /* @__PURE__ */ jsxRuntime.jsxs("span", { className: cn("brand", className), children: [
+    /* @__PURE__ */ jsxRuntime.jsx("span", { className: "brand-mark", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, {}) }),
+    /* @__PURE__ */ jsxRuntime.jsx("span", { className: "brand-title", children: title })
+  ] });
+}
+function activeSection(nav, pathname) {
+  const inside = (path) => pathname === path || path !== "/" && pathname.startsWith(`${path}/`);
+  return nav.filter(({ to, match = [] }) => [to, ...match].some(inside)).sort((a, b) => b.to.length - a.to.length)[0]?.to;
+}
+function AppShell({
+  brand,
+  nav = [],
+  link: Link = "a",
+  pathname,
+  actions,
+  children,
+  className
+}) {
+  const phone = useMediaQuery(PHONE);
+  const [cover, setCover] = React12.useState(null);
+  const [barStart, setBarStart] = React12.useState(null);
+  const [barEnd, setBarEnd] = React12.useState(null);
+  const [barFigure, setBarFigure] = React12.useState(null);
+  const [dockAction, setDockAction] = React12.useState(null);
+  const [detail, setDetail] = React12.useState(false);
+  const shell = React12.useRef(null);
+  const bar = React12.useRef(null);
+  useTheme();
+  useScrollMemory(pathname);
+  useInstallIcon();
+  useCoverHeight(cover);
+  const compact = useScrolledPast(cover);
+  React12.useLayoutEffect(() => {
+    const root = shell.current;
+    if (!root) return;
+    const update = () => root.style.setProperty(
+      "--app-header-height",
+      `${bar.current?.getBoundingClientRect().height ?? 0}px`
+    );
+    update();
+    if (!bar.current) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(bar.current);
+    return () => observer.disconnect();
+  }, [phone]);
+  const slots = React12.useMemo(
+    () => ({ phone, cover, barStart, barEnd, barFigure, dockAction, setDetail }),
+    [phone, cover, barStart, barEnd, barFigure, dockAction]
+  );
+  const active = activeSection(nav, pathname ?? "/");
+  const items = (itemClass) => nav.map(({ to, label, icon: Icon }) => /* @__PURE__ */ jsxRuntime.jsxs(
+    Link,
+    {
+      to,
+      className: itemClass,
+      "data-active": to === active,
+      "aria-current": to === active ? "page" : void 0,
+      children: [
+        /* @__PURE__ */ jsxRuntime.jsx(Icon, {}),
+        /* @__PURE__ */ jsxRuntime.jsx("span", { children: label })
+      ]
+    },
+    to
+  ));
+  return /* @__PURE__ */ jsxRuntime.jsx(ShellContext.Provider, { value: slots, children: /* @__PURE__ */ jsxRuntime.jsxs(
+    "div",
+    {
+      ref: shell,
+      className: "app-shell",
+      "data-phone": phone,
+      "data-detail": detail,
+      children: [
+        /* @__PURE__ */ jsxRuntime.jsx(
+          "a",
+          {
+            href: "#main-content",
+            className: "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground",
+            children: labels.skipToContent
+          }
+        ),
+        !phone && /* @__PURE__ */ jsxRuntime.jsxs("aside", { className: "app-rail", children: [
+          brand,
+          nav.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(SectionNav, { className: "app-rail-nav", active, children: items("app-rail-item") }),
+          actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "app-rail-actions", children: actions })
+        ] }),
+        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "app-stage", children: [
+          phone && /* @__PURE__ */ jsxRuntime.jsxs(
+            "header",
+            {
+              ref: bar,
+              className: "app-bar on-field",
+              "data-detail": detail,
+              "data-compact": compact,
+              children: [
+                /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setBarStart, className: "contents" }),
+                /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "app-bar-title", children: [
+                  /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex min-w-0 items-center", children: !detail && brand }),
+                  /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setBarFigure, className: "bar-figure", "aria-hidden": true })
+                ] }),
+                /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setBarEnd, className: "flex shrink-0 items-center" }),
+                !detail && actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex shrink-0 items-center", children: actions })
+              ]
+            }
+          ),
+          !phone && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "app-float on-field", "data-compact": compact, "aria-hidden": true, children: /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setBarFigure, className: "bar-figure" }) }),
+          /* @__PURE__ */ jsxRuntime.jsx("div", { className: "app-cover-slot on-field", children: /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setCover }) }),
+          /* @__PURE__ */ jsxRuntime.jsx("main", { id: "main-content", tabIndex: -1, className: cn("app-sheet", className), children })
+        ] }),
+        phone && !detail && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "app-dock", children: [
+          nav.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(SectionNav, { className: "app-dock-nav", active, children: items("app-dock-item") }),
+          /* @__PURE__ */ jsxRuntime.jsx("div", { ref: setDockAction, className: "app-dock-action" })
+        ] })
+      ]
+    }
+  ) });
+}
+function SectionNav({
+  className,
+  active,
+  children
+}) {
+  const { container, indicator } = useIndicator(active);
+  return /* @__PURE__ */ jsxRuntime.jsxs("nav", { ref: container, "aria-label": labels.mainNavigation, className, children: [
+    /* @__PURE__ */ jsxRuntime.jsx("span", { ref: indicator, "aria-hidden": true, className: "indicator" }),
+    children
+  ] });
+}
+function useCoverHeight(cover) {
+  React12.useLayoutEffect(() => {
+    const slot = cover?.parentElement;
+    if (!cover || !slot) return;
+    let first = true;
+    const observer = new ResizeObserver(() => {
+      if (first) slot.style.transition = "none";
+      slot.style.height = `${cover.offsetHeight}px`;
+      if (first && cover.offsetHeight > 0) {
+        first = false;
+        requestAnimationFrame(() => slot.style.transition = "");
+      }
+    });
+    observer.observe(cover);
+    return () => observer.disconnect();
+  }, [cover]);
+}
+function useScrolledPast(cover) {
+  const [past, setPast] = React12.useState(false);
+  React12.useEffect(() => {
+    if (!cover) return;
+    const check = () => setPast(cover.offsetHeight > 0 && window.scrollY > cover.offsetHeight * 0.6);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [cover]);
+  return past;
+}
+function useInstallIcon() {
+  React12.useEffect(() => {
+    const icon = document.querySelector(
+      'link[rel="apple-touch-icon"][data-light-icon][data-dark-icon]'
+    );
+    if (!icon) return;
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => {
+      icon.href = scheme.matches ? icon.dataset.darkIcon : icon.dataset.lightIcon;
+    };
+    update();
+    scheme.addEventListener("change", update);
+    return () => scheme.removeEventListener("change", update);
+  }, []);
+}
+var PARTS = /^([^\d]*)([\d,.]*?)(\.\d{2})?$/;
+function length(text) {
+  const [, symbol = "", whole = text, cents = ""] = PARTS.exec(text.trim()) ?? [];
+  return symbol.trim().length + whole.length + cents.length / 2;
+}
+function fit(length2) {
+  const [size, width] = length2 <= 6 ? [60, "108%"] : length2 <= 9 ? [52, "102%"] : length2 <= 12 ? [42, "96%"] : [34, "90%"];
+  return { "--fig": size, "--fig-wdth": width };
+}
+function Figure({ children, like, className }) {
+  const [, symbol = "", whole = "", cents = ""] = PARTS.exec(children.trim()) ?? ["", "", children];
+  const glyphs = [...whole];
+  return /* @__PURE__ */ jsxRuntime.jsxs("span", { className: cn("figure", className), style: fit(like ? length(like) : length(children)), children: [
+    /* @__PURE__ */ jsxRuntime.jsx("span", { className: "sr-only", children }),
+    /* @__PURE__ */ jsxRuntime.jsxs("span", { "aria-hidden": true, className: "contents", children: [
+      symbol.trim() && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "figure-symbol", children: symbol.trim() }),
+      glyphs.map((glyph, index) => {
+        const key = glyphs.length - index;
+        return /\d/.test(glyph) ? /* @__PURE__ */ jsxRuntime.jsx(Digit, { value: Number(glyph) }, key) : /* @__PURE__ */ jsxRuntime.jsx("span", { children: glyph }, key);
+      }),
+      cents && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "figure-cents", children: cents })
+    ] })
+  ] });
+}
+function Digit({ value }) {
+  return /* @__PURE__ */ jsxRuntime.jsx("span", { className: "digit", children: /* @__PURE__ */ jsxRuntime.jsx("span", { style: { transform: `translateY(${-value}em)` }, children: Array.from({ length: 10 }, (_, digit) => /* @__PURE__ */ jsxRuntime.jsx("span", { children: digit }, digit)) }) });
+}
+function Cover({
+  title,
+  label,
+  value,
+  detail,
+  aside,
+  art,
+  compact,
+  children,
+  className
+}) {
+  const shell = useShell();
+  if (!shell?.cover) return null;
+  const figure = compact ?? value ?? title;
+  return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+    reactDom.createPortal(
+      /* @__PURE__ */ jsxRuntime.jsxs("section", { className: cn("cover", className), "data-size": title ? "title" : void 0, children: [
+        art && /* @__PURE__ */ jsxRuntime.jsx("div", { "aria-hidden": true, className: "cover-art", children: art }),
+        children ?? /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "cover-text", children: [
+          title && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "cover-title", children: title }),
+          label && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "cover-label", children: label }),
+          value !== void 0 && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1.5", children: /* @__PURE__ */ jsxRuntime.jsx(Figure, { children: value }) }),
+          detail && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "cover-detail", children: detail })
+        ] }),
+        aside && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "cover-aside", children: aside })
+      ] }),
+      shell.cover
+    ),
+    figure && shell.barFigure && reactDom.createPortal(figure, shell.barFigure)
+  ] });
+}
+function CoverStat({ label, value, hint }) {
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "min-w-0", children: [
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[13px] leading-5 text-white/85", children: label }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "truncate text-lg font-semibold tabular-nums leading-6 tracking-tight", children: value }),
+    hint && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "text-[13px] leading-5 text-white/85", children: hint })
+  ] });
+}
+var order = (index) => ({ "--i": index });
+function useDrawOnce(name) {
+  const [draw] = React12.useState(() => {
+    const key = `pieve-art-${name}`;
+    try {
+      if (sessionStorage.getItem(key)) return false;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      return false;
+    }
+    return true;
+  });
+  return draw;
+}
+var share = (value, max) => max > 0 ? Math.max(0, value) / max : 0;
+function ArtColumns({ data }) {
+  const draw = useDrawOnce("columns");
+  const max = Math.max(...data.map((d) => d.solid + (d.soft ?? 0)), 0);
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-columns", draw && "art-draw"), children: data.map((d, i) => /* @__PURE__ */ jsxRuntime.jsxs("span", { style: { height: "100%", ...order(i) }, children: [
+    (d.soft ?? 0) > 0 && /* @__PURE__ */ jsxRuntime.jsx("i", { style: { height: `${share(d.soft, max) * 100}%`, opacity: 0.3 } }),
+    /* @__PURE__ */ jsxRuntime.jsx("i", { style: { height: `${share(d.solid, max) * 100}%`, opacity: d.solid > 0 ? 0.92 : 0.25 } })
+  ] }, i)) });
+}
+function ArtBarcode({ weights }) {
+  const draw = useDrawOnce("barcode");
+  const max = Math.max(...weights, 0);
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-barcode", draw && "art-draw"), children: weights.map((weight, i) => /* @__PURE__ */ jsxRuntime.jsx(
+    "i",
+    {
+      style: {
+        flexGrow: 1 + share(weight, max) * 7,
+        marginRight: i % 3 === 1 ? 5 : 0,
+        opacity: 0.22 + share(weight, max) * 0.55,
+        ...order(i)
+      }
+    },
+    i
+  )) });
+}
+function ArtDots({ points }) {
+  const draw = useDrawOnce("dots");
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-dots", draw && "art-draw"), children: points.map(({ at, weight = 1 }, i) => {
+    const size = 7 + Math.min(5, weight) * 5;
+    return /* @__PURE__ */ jsxRuntime.jsx(
+      "i",
+      {
+        style: {
+          left: `${6 + at * 88}%`,
+          // Scattered, but always the same way: neighbours in time must not
+          // sit on each other, and a dot must not move between visits.
+          top: `${16 + i * 41 % 67}%`,
+          width: size,
+          height: size,
+          opacity: 0.35 + at * 0.6,
+          ...order(i)
+        }
+      },
+      i
+    );
+  }) });
+}
+function ArtProfile({ values }) {
+  const draw = useDrawOnce("profile");
+  if (values.length < 2) return null;
+  const min = Math.min(...values, 0);
+  const span = Math.max(...values, 0) - min || 1;
+  const path = (scale) => {
+    const points = values.map(
+      (value, i) => [i / (values.length - 1) * 100, 100 - (8 + (value - min) / span * 74) * scale]
+    );
+    const curve = points.slice(1).map(([x, y], i) => {
+      const [px, py] = points[i];
+      const middle = (px + x) / 2;
+      return `C${middle} ${py} ${middle} ${y} ${x} ${y}`;
+    }).join(" ");
+    return `M0 100 L${points[0][0]} ${points[0][1]} ${curve} L100 100 Z`;
+  };
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-profile", draw && "art-draw"), children: /* @__PURE__ */ jsxRuntime.jsxs("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", children: [
+    /* @__PURE__ */ jsxRuntime.jsx("path", { d: path(1), fill: "currentColor", opacity: 0.22 }),
+    /* @__PURE__ */ jsxRuntime.jsx("path", { d: path(0.68), fill: "currentColor", opacity: 0.3 }),
+    /* @__PURE__ */ jsxRuntime.jsx("path", { d: path(0.36), fill: "currentColor", opacity: 0.5 })
+  ] }) });
+}
+function ArtTracks({ items }) {
+  const draw = useDrawOnce("tracks");
+  const max = Math.max(...items.map((d) => d.solid + d.soft), 0);
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-tracks", draw && "art-draw"), children: items.map((d, i) => /* @__PURE__ */ jsxRuntime.jsxs("span", { style: order(i), children: [
+    /* @__PURE__ */ jsxRuntime.jsx("i", { style: { width: `${share(d.soft, max) * 100}%`, opacity: 0.32 } }),
+    /* @__PURE__ */ jsxRuntime.jsx("i", { style: { width: `${share(d.solid, max) * 100}%`, opacity: 0.85, borderRadius: 0 } })
+  ] }, i)) });
+}
+function ArtRings({ done, total, limit = 18 }) {
+  const draw = useDrawOnce("rings");
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-rings", draw && "art-draw"), children: Array.from({ length: Math.min(total, limit) }, (_, i) => /* @__PURE__ */ jsxRuntime.jsx("i", { "data-done": i < done, style: { opacity: i < done ? 0.9 : 0.55, ...order(i) } }, i)) });
+}
+function ArtImage({ src }) {
+  const draw = useDrawOnce("image");
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("art art-image", draw && "art-draw"), children: /* @__PURE__ */ jsxRuntime.jsx("img", { src, alt: "" }) });
+}
+function PrimaryAction({ children }) {
+  const shell = useShell();
+  if (!shell?.phone) return /* @__PURE__ */ jsxRuntime.jsx(jsxRuntime.Fragment, { children });
+  return shell.dockAction ? reactDom.createPortal(children, shell.dockAction) : null;
 }
 function ThemeToggle({ label = labels.toggleTheme }) {
   const { theme, toggle } = useTheme();
-  return /* @__PURE__ */ jsxRuntime.jsx(
-    Button,
-    {
-      variant: "ghost",
-      size: "icon",
-      onClick: toggle,
-      "aria-label": label,
-      title: label,
-      children: theme === "dark" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Sun, { className: "h-5 w-5" }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Moon, { className: "h-5 w-5" })
-    }
-  );
+  const Icon = theme === "dark" ? lucideReact.Sun : lucideReact.Moon;
+  return /* @__PURE__ */ jsxRuntime.jsx(Button, { variant: "ghost", size: "icon", onClick: toggle, "aria-label": label, title: label, children: /* @__PURE__ */ jsxRuntime.jsx(Icon, {}) });
 }
 function AutosaveIndicator({
   status,
@@ -824,7 +1199,7 @@ function AutosaveIndicator({
   if (status === "idle") return null;
   const content = {
     saving: { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Loader2, { className: "h-3.5 w-3.5 animate-spin" }), text: savingLabel },
-    saved: { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "h-3.5 w-3.5" }), text: savedLabel },
+    saved: { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "ui-tick h-3.5 w-3.5", "data-on": "true", strokeWidth: 3 }), text: savedLabel },
     error: { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.CircleAlert, { className: "h-3.5 w-3.5" }), text: errorLabel }
   }[status];
   return /* @__PURE__ */ jsxRuntime.jsxs(
@@ -833,7 +1208,7 @@ function AutosaveIndicator({
       role: "status",
       "aria-live": "polite",
       className: cn(
-        "flex items-center gap-1.5 text-xs",
+        "flex items-center gap-1.5 text-[13px] font-medium",
         status === "error" ? "text-destructive" : "text-muted-foreground",
         className
       ),
@@ -854,7 +1229,7 @@ function SearchInput({
   autoFocus
 }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("relative", className), children: [
-    /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Search, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" }),
+    /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Search, { className: "pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted-foreground" }),
     /* @__PURE__ */ jsxRuntime.jsx(
       Input,
       {
@@ -863,7 +1238,7 @@ function SearchInput({
         onChange: (e) => onChange(e.target.value),
         placeholder,
         autoFocus,
-        className: cn("pl-9", clearable && value && "pr-9")
+        className: cn("rounded-full border-transparent bg-foreground/[0.06] pl-11", clearable && value && "pr-11")
       }
     ),
     clearable && value && /* @__PURE__ */ jsxRuntime.jsx(
@@ -873,7 +1248,7 @@ function SearchInput({
         onClick: () => onChange(""),
         "aria-label": clearLabel,
         title: clearLabel,
-        className: "absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className: "absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { className: "h-4 w-4" })
       }
     )
@@ -895,8 +1270,8 @@ var DateInput = React12__namespace.forwardRef(
     ...props
   }, ref) => {
     const [innerValue, setInnerValue] = React12__namespace.useState(defaultValue ?? "");
-    const current = value !== void 0 ? value : innerValue;
-    const empty = current === "" || current === null || current === void 0;
+    const current2 = value !== void 0 ? value : innerValue;
+    const empty = current2 === "" || current2 === null || current2 === void 0;
     const placeholderText = placeholder ?? labels.datePlaceholder;
     const showClear = clearable && !empty && !disabled;
     const small = inputSize === "sm";
@@ -943,7 +1318,7 @@ var DateInput = React12__namespace.forwardRef(
             // se escribiría a ciegas.
             empty && "text-transparent focus:text-foreground",
             // Lugar para la X, solo cuando está.
-            showClear && (small ? "pr-8" : "pr-9"),
+            showClear && (small ? "pr-9" : "pr-11"),
             inputClassName
           )
         }
@@ -964,7 +1339,7 @@ var DateInput = React12__namespace.forwardRef(
             // Firefox dibujan adentro del campo. Sin él un texto largo le
             // pasa por debajo —"Fecha de compra" terminaba pegado al
             // calendario— en vez de cortarse con puntos suspensivos.
-            small ? "left-2 right-7 text-xs" : "left-3 right-9 text-sm"
+            small ? "left-2.5 right-7 text-sm" : "left-3.5 right-9 text-[0.9375rem]"
           ),
           children: placeholderText
         }
@@ -1000,39 +1375,50 @@ function EmptyState({
     "div",
     {
       className: cn(
-        "flex flex-col items-center rounded-xl border bg-card px-6 py-10 text-center sm:py-14",
+        "ui-rise flex flex-col items-center px-6 py-14 text-center sm:py-20",
         className
       ),
       children: [
-        Icon && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { "aria-hidden": true, className: "h-6 w-6 text-primary" }) }),
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-lg font-semibold tracking-tight", children: title }),
-        description && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1 max-w-prose text-sm text-muted-foreground", children: description }),
-        action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "mt-4", children: action })
+        Icon && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "mb-5 flex h-16 w-16 items-center justify-center rounded-[1.375rem] bg-primary/12", children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { "aria-hidden": true, className: "h-7 w-7 text-primary" }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xl font-bold tracking-tight", children: title }),
+        description && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1.5 max-w-[34ch] text-[0.9375rem] text-muted-foreground", children: description }),
+        action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "mt-6", children: action })
       ]
     }
   );
 }
-function PageHeader({
-  back,
-  title,
-  status,
-  actions,
-  className
-}) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex flex-wrap items-center gap-x-3 gap-y-2", className), children: [
-    back,
-    (title || status) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-1 items-center gap-3", children: [
-      title && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "min-w-0 truncate text-xl sm:text-2xl font-semibold tracking-tight", children: title }),
-      status
-    ] }),
-    actions && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "ml-auto flex flex-wrap items-center justify-end gap-2", children: actions })
+function PageHeader({ back, title, status, actions, children, art, className }) {
+  const shell = useShell();
+  useDetailScreen();
+  if (!shell?.cover) return null;
+  const { phone } = shell;
+  const hasText = Boolean(title || status || children);
+  return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+    phone && shell.barStart && back && reactDom.createPortal(back, shell.barStart),
+    phone && shell.barEnd && actions && reactDom.createPortal(actions, shell.barEnd),
+    phone && shell.barFigure && title && reactDom.createPortal(title, shell.barFigure),
+    (hasText || !phone) && reactDom.createPortal(
+      /* @__PURE__ */ jsxRuntime.jsxs("section", { className: cn("cover", className), "data-size": "title", children: [
+        art && /* @__PURE__ */ jsxRuntime.jsx("div", { "aria-hidden": true, className: "cover-art", children: art }),
+        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "cover-text space-y-2", children: [
+          !phone && (back || actions) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "cover-row -ml-3", children: [
+            back,
+            /* @__PURE__ */ jsxRuntime.jsx("div", { className: "cover-row ml-auto", children: actions })
+          ] }),
+          title && /* @__PURE__ */ jsxRuntime.jsx("h1", { className: "cover-title", children: title }),
+          status && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex min-h-5 items-center text-sm", children: status }),
+          children
+        ] })
+      ] }),
+      shell.cover
+    )
   ] });
 }
 function SkeletonList({ count = 3, className }) {
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "space-y-3", "aria-hidden": true, children: Array.from({ length: count }, (_, index) => /* @__PURE__ */ jsxRuntime.jsx(Skeleton, { className: cn("h-16 w-full", className) }, index)) });
 }
 function Field({ label, htmlFor, children, className }) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("min-w-0 space-y-1.5", className), children: [
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("min-w-0 space-y-2", className), children: [
     /* @__PURE__ */ jsxRuntime.jsx(Label, { className: "block", htmlFor, children: label }),
     children
   ] });
@@ -1041,9 +1427,10 @@ function FormActions({ children, className }) {
   return /* @__PURE__ */ jsxRuntime.jsx(
     "div",
     {
+      "data-bottom-bar": true,
       className: cn(
-        "sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t bg-background/90 px-4 py-3 backdrop-blur",
-        "sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0",
+        "sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-3 bg-background/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl",
+        "md:static md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none",
         className
       ),
       children
@@ -1062,35 +1449,42 @@ function SelectionBar({
   if (count === 0) return null;
   return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { "aria-hidden": true, className: "h-20" }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4", children: /* @__PURE__ */ jsxRuntime.jsxs(
-      Card,
+    /* @__PURE__ */ jsxRuntime.jsx(
+      "div",
       {
-        role: "status",
-        className: cn(
-          "pointer-events-auto flex max-w-full items-center gap-3 p-2 pl-3 shadow-lg",
-          className
-        ),
-        children: [
-          /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-col leading-tight", children: [
-            /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-xs text-muted-foreground", children: label }),
-            total != null && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate font-bold tabular-nums", children: total })
-          ] }),
-          children,
-          /* @__PURE__ */ jsxRuntime.jsx(
-            Button,
-            {
-              variant: "ghost",
-              size: "icon-sm",
-              onClick: onClear,
-              "aria-label": clearLabel,
-              title: clearLabel,
-              className: "shrink-0",
-              children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, {})
-            }
-          )
-        ]
+        "data-bottom-bar": true,
+        className: "ui-bar-in pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4",
+        children: /* @__PURE__ */ jsxRuntime.jsxs(
+          "div",
+          {
+            role: "status",
+            className: cn(
+              "pointer-events-auto on-field flex max-w-full items-center gap-3 rounded-[1.5rem] bg-field p-2.5 pl-5 shadow-[0_16px_40px_-10px_oklch(var(--field)/0.7)]",
+              className
+            ),
+            children: [
+              /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-col leading-tight", children: [
+                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-xs text-muted-foreground", children: label }),
+                total != null && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate text-lg font-bold tabular-nums tracking-tight", children: total })
+              ] }),
+              children,
+              /* @__PURE__ */ jsxRuntime.jsx(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "icon-sm",
+                  onClick: onClear,
+                  "aria-label": clearLabel,
+                  title: clearLabel,
+                  className: "shrink-0",
+                  children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, {})
+                }
+              )
+            ]
+          }
+        )
       }
-    ) })
+    )
   ] });
 }
 function FilterToolbar({
@@ -1107,74 +1501,43 @@ function FilterToolbar({
   className
 }) {
   const [open, setOpen] = React12.useState(defaultOpen);
-  const hasBar = Boolean(panel || results || onClear);
-  return /* @__PURE__ */ jsxRuntime.jsxs(
-    "div",
-    {
-      className: cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3",
-        className
+  const clearable = Boolean(onClear) && activeCount > 0;
+  const hasResults = results !== void 0 && results !== null;
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("filters", className), children: [
+    (search || action || panel) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "filters-search", children: [
+      search,
+      panel && /* @__PURE__ */ jsxRuntime.jsxs(
+        "button",
+        {
+          type: "button",
+          onClick: () => setOpen(!open),
+          "aria-expanded": open,
+          "aria-label": filtersLabel,
+          title: filtersLabel,
+          className: cn(
+            "filters-toggle press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            open || activeCount > 0 ? "bg-primary/12 text-primary" : "bg-foreground/[0.06] text-foreground hover:bg-foreground/10"
+          ),
+          children: [
+            /* @__PURE__ */ jsxRuntime.jsx(lucideReact.SlidersHorizontal, { className: "h-[1.125rem] w-[1.125rem]" }),
+            activeCount > 0 && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground", children: activeCount })
+          ]
+        }
       ),
-      children: [
-        (search || action) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex w-full min-w-0 items-center gap-2", children: [
-          search,
-          action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "shrink-0", children: action })
-        ] }),
-        children && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", children }),
-        hasBar && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-w-0 flex-auto flex-wrap items-center gap-2", children: [
-          panel && /* @__PURE__ */ jsxRuntime.jsxs(
-            Button,
-            {
-              variant: open ? "secondary" : "ghost",
-              size: "sm",
-              onClick: () => setOpen(!open),
-              "aria-expanded": open,
-              children: [
-                /* @__PURE__ */ jsxRuntime.jsx(lucideReact.SlidersHorizontal, {}),
-                filtersLabel,
-                activeCount > 0 && /* @__PURE__ */ jsxRuntime.jsx(Badge, { variant: "primary", children: activeCount }),
-                /* @__PURE__ */ jsxRuntime.jsx(
-                  lucideReact.ChevronDown,
-                  {
-                    className: cn("transition-transform", open && "rotate-180")
-                  }
-                )
-              ]
-            }
-          ),
-          onClear && activeCount > 0 && /* @__PURE__ */ jsxRuntime.jsxs(
-            Button,
-            {
-              variant: "ghost",
-              size: "sm",
-              onClick: onClear,
-              className: "text-muted-foreground",
-              children: [
-                /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, {}),
-                clearLabel
-              ]
-            }
-          ),
-          results !== void 0 && results !== null && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "ml-auto text-sm tabular-nums text-muted-foreground", children: results })
-        ] }),
-        panel && open && // La grilla la pone la barra y no cada pantalla. Las cinco apps
-        // escribían su propio `grid gap-3 sm:grid-cols-2` adentro del panel
-        // —salvo la que puso tres columnas y la que no puso ninguna—, así que
-        // el mismo panel tenía un ritmo distinto en cada una. Acá cada hijo es
-        // una celda y el call site solo dice cuáles ocupan las dos.
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "grid w-full gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2", children: panel })
-      ]
-    }
-  );
+      action && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "filters-action shrink-0", children: action })
+    ] }),
+    children && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex min-w-0 flex-wrap items-center gap-2", children }),
+    panel && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "ui-reveal filters-panel", "data-open": open, children: /* @__PURE__ */ jsxRuntime.jsx("div", { children: /* @__PURE__ */ jsxRuntime.jsx("div", { className: "grid gap-5 pb-2 pt-1 sm:grid-cols-2", children: panel }) }) }),
+    (clearable || hasResults) && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex min-h-9 flex-wrap items-center justify-between gap-x-3", children: [
+      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-sm tabular-nums text-muted-foreground", children: results }),
+      clearable && /* @__PURE__ */ jsxRuntime.jsxs(Button, { variant: "ghost", size: "sm", onClick: onClear, className: "-mr-3 text-primary", children: [
+        /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, {}),
+        clearLabel
+      ] })
+    ] })
+  ] });
 }
-function FilterChip({
-  selected,
-  onClick,
-  icon,
-  children,
-  title,
-  className
-}) {
+function FilterChip({ selected, onClick, icon, children, title, className }) {
   return /* @__PURE__ */ jsxRuntime.jsxs(
     "button",
     {
@@ -1183,8 +1546,8 @@ function FilterChip({
       "aria-pressed": selected,
       title,
       className: cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
-        selected ? "border-primary bg-primary/10 font-medium text-primary" : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        "press inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+        selected ? "bg-primary text-primary-foreground" : "bg-foreground/[0.06] text-foreground hover:bg-foreground/10",
         className
       ),
       children: [
@@ -1201,45 +1564,43 @@ function FilterChipGroup({
   onChange,
   className
 }) {
-  return /* @__PURE__ */ jsxRuntime.jsx(
+  const { container, indicator } = useIndicator(value);
+  return /* @__PURE__ */ jsxRuntime.jsxs(
     "div",
     {
+      ref: container,
       role: "group",
       "aria-label": label,
       className: cn(
-        // Scrollea adentro suyo si no entra. Cuatro respuestas de nombre largo
-        // se salen de un teléfono angosto, y una cápsula que se sale no se
-        // puede alcanzar: la última opción queda cortada contra el borde y no
-        // hay gesto que la traiga. Los chips ya son `shrink-0`, así que lo que
-        // se mueve es la cápsula y no el texto de adentro.
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1",
+        "chip-group no-scrollbar relative inline-flex max-w-full items-center overflow-x-auto rounded-[0.875rem] bg-foreground/[0.06] p-1",
         className
       ),
-      children: options.map((option) => {
-        const active = option.value === value;
-        const Icon = option.icon;
-        return /* @__PURE__ */ jsxRuntime.jsxs(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": active,
-            title: option.title,
-            onClick: () => onChange(active ? null : option.value),
-            className: cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              active ? cn(
-                "bg-card font-semibold",
-                option.activeClassName ?? "text-foreground"
-              ) : "text-muted-foreground hover:text-foreground"
-            ),
-            children: [
-              Icon && /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "h-3.5 w-3.5" }),
-              option.label
-            ]
-          },
-          option.value
-        );
-      })
+      children: [
+        /* @__PURE__ */ jsxRuntime.jsx("span", { ref: indicator, "aria-hidden": true, className: "indicator ui-thumb" }),
+        options.map((option) => {
+          const active = option.value === value;
+          const Icon = option.icon;
+          return /* @__PURE__ */ jsxRuntime.jsxs(
+            "button",
+            {
+              type: "button",
+              "aria-pressed": active,
+              "data-active": active,
+              title: option.title,
+              onClick: () => onChange(active ? null : option.value),
+              className: cn(
+                "press relative z-[1] inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[0.6875rem] px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                active ? option.activeClassName ?? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              ),
+              children: [
+                Icon && /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "h-4 w-4" }),
+                option.label
+              ]
+            },
+            option.value
+          );
+        })
+      ]
     }
   );
 }
@@ -1301,7 +1662,7 @@ function Collapsible({
       {
         type: "button",
         onClick: () => setExpanded((v) => !v),
-        className: "mt-1 text-xs font-medium text-primary hover:underline",
+        className: "press mt-1 rounded-md py-1 text-sm font-semibold text-primary",
         children: expanded ? showLessLabel : showMoreLabel
       }
     )
@@ -1382,11 +1743,11 @@ function CopyButton({
       type: "button",
       variant: "ghost",
       size: "icon",
-      className: className ?? "h-6 w-6",
+      className: cn("h-8 w-8 rounded-lg text-muted-foreground [&_svg]:size-4", className),
       onClick: handleCopy,
       "aria-label": label,
       title: label,
-      children: copied ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "h-3.5 w-3.5 text-primary" }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Copy, { className: "h-3.5 w-3.5" })
+      children: copied ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Check, { className: "ui-tick text-success", "data-on": "true", strokeWidth: 3 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Copy, {})
     }
   );
 }
@@ -1490,7 +1851,7 @@ function Autocomplete({
       {
         id: listId,
         role: "listbox",
-        className: "absolute z-40 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+        className: "ui-rise absolute z-40 mt-2 max-h-72 w-full overflow-auto rounded-[1.125rem] bg-popover p-1.5 text-popover-foreground shadow-lift",
         children: filtered.map((option, i) => /* @__PURE__ */ jsxRuntime.jsx(
           "li",
           {
@@ -1503,7 +1864,7 @@ function Autocomplete({
                 type: "button",
                 tabIndex: -1,
                 className: cn(
-                  "w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent",
+                  "w-full rounded-xl px-3 py-2.5 text-left text-[0.9375rem] hover:bg-accent",
                   i === highlight && "bg-accent"
                 ),
                 onMouseEnter: () => setHighlight(i),
@@ -1556,12 +1917,12 @@ function FileDropzone({
     {
       ...getRootProps(),
       className: cn(
-        "cursor-pointer rounded-md border border-dashed text-muted-foreground transition-colors hover:bg-accent",
+        "press cursor-pointer rounded-2xl border-2 border-dashed border-input text-muted-foreground hover:border-primary/60 hover:bg-primary/5",
         // `h-10` y no padding: es la altura de un Button, y `sm` existe
         // justamente para ir en una fila junto a botones. Con `py-4` quedaba
         // ocho píxeles más alto y la fila se veía desalineada.
-        small ? "flex h-10 flex-1 items-center justify-center gap-2 px-3 text-xs" : "px-6 py-6 text-center text-sm",
-        isDragActive && "border-primary bg-accent",
+        small ? "flex h-11 flex-1 items-center justify-center gap-2 px-3 text-xs" : "px-6 py-8 text-center text-sm",
+        isDragActive && "scale-[1.01] border-primary bg-primary/10",
         active && "ring-1 ring-ring",
         disabled && "cursor-not-allowed opacity-50",
         className
@@ -1663,7 +2024,7 @@ function DownloadCard({
   size,
   downloadLabel
 }) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-3 rounded-md border bg-muted/40 p-3", children: [
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-3 rounded-2xl bg-card p-3", children: [
     /* @__PURE__ */ jsxRuntime.jsx(lucideReact.File, { className: "h-8 w-8 shrink-0 text-muted-foreground" }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "min-w-0 flex-1", children: [
       /* @__PURE__ */ jsxRuntime.jsx("p", { className: "truncate text-sm font-medium", children: filename }),
@@ -1692,11 +2053,11 @@ function FilePreview({
         {
           src: url,
           alt: filename,
-          className: "h-20 w-20 rounded-md border object-cover"
+          className: "h-20 w-20 rounded-2xl object-cover"
         }
       );
     }
-    return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm", children: [
+    return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2 rounded-2xl bg-card px-3 py-2 text-sm", children: [
       kind === "pdf" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.FileText, { className: "h-4 w-4 shrink-0 text-muted-foreground" }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.File, { className: "h-4 w-4 shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsxRuntime.jsx("span", { className: "truncate", children: filename })
     ] });
@@ -1709,7 +2070,7 @@ function FilePreview({
           {
             type: "button",
             onClick: () => setLightbox(true),
-            className: "block overflow-hidden rounded-md border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            className: "press block overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             children: /* @__PURE__ */ jsxRuntime.jsx(
               "img",
               {
@@ -1720,12 +2081,12 @@ function FilePreview({
             )
           }
         ),
-        /* @__PURE__ */ jsxRuntime.jsx(Dialog, { open: lightbox, onOpenChange: setLightbox, children: /* @__PURE__ */ jsxRuntime.jsx(DialogContent, { className: "max-w-4xl border-0 bg-transparent p-0 shadow-none", children: /* @__PURE__ */ jsxRuntime.jsx(
+        /* @__PURE__ */ jsxRuntime.jsx(Dialog, { open: lightbox, onOpenChange: setLightbox, children: /* @__PURE__ */ jsxRuntime.jsx(DialogContent, { className: "max-w-4xl bg-transparent p-0 shadow-none", children: /* @__PURE__ */ jsxRuntime.jsx(
           "img",
           {
             src: url,
             alt: filename,
-            className: "max-h-[85vh] w-full rounded-md object-contain"
+            className: "max-h-[85dvh] w-full rounded-2xl object-contain"
           }
         ) }) })
       ] });
@@ -1736,7 +2097,7 @@ function FilePreview({
           {
             src: url,
             title: filename,
-            className: "h-[28rem] w-full rounded-md border"
+            className: "h-[28rem] w-full rounded-2xl"
           }
         ),
         /* @__PURE__ */ jsxRuntime.jsx(Button, { asChild: true, variant: "outline", size: "sm", children: /* @__PURE__ */ jsxRuntime.jsxs("a", { href: url, target: "_blank", rel: "noreferrer", children: [
@@ -1747,7 +2108,7 @@ function FilePreview({
     case "audio":
       return /* @__PURE__ */ jsxRuntime.jsx("audio", { controls: true, src: url, className: "w-full" });
     case "video":
-      return /* @__PURE__ */ jsxRuntime.jsx("video", { controls: true, src: url, className: "max-h-80 w-full rounded-md border" });
+      return /* @__PURE__ */ jsxRuntime.jsx("video", { controls: true, src: url, className: "max-h-80 w-full rounded-2xl" });
     default:
       return /* @__PURE__ */ jsxRuntime.jsx(
         DownloadCard,
@@ -1832,7 +2193,7 @@ function LinkPreview({
       "div",
       {
         className: cn(
-          "flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground",
+          "flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm text-muted-foreground",
           className
         ),
         children: [
@@ -1854,7 +2215,7 @@ function LinkPreview({
         target: "_blank",
         rel: "noreferrer noopener",
         className: cn(
-          "flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm hover:bg-accent",
+          "flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm hover:bg-accent",
           className
         ),
         children: [
@@ -1872,7 +2233,7 @@ function LinkPreview({
         {
           src: embed,
           title: label,
-          className: "aspect-video w-full rounded-md border",
+          className: "aspect-video w-full rounded-2xl",
           allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
           allowFullScreen: true
         }
@@ -1882,24 +2243,19 @@ function LinkPreview({
   }
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn(className), children: openButton });
 }
-function SectionHeading({
-  icon,
-  children,
-  actions,
-  className
-}) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-2", className), children: [
-    /* @__PURE__ */ jsxRuntime.jsxs("h3", { className: "flex items-center gap-2 text-base font-semibold text-foreground", children: [
+function SectionHeading({ icon, children, actions, className }) {
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex min-h-9 flex-wrap items-center justify-between gap-2", className), children: [
+    /* @__PURE__ */ jsxRuntime.jsxs("h2", { className: "flex items-center gap-2 text-[1.3125rem] font-bold leading-7 tracking-[-0.022em]", children: [
       icon && /* @__PURE__ */ jsxRuntime.jsx("span", { "aria-hidden": true, children: icon }),
       children
     ] }),
     actions
   ] });
 }
-function MonthHeading({ children, className }) {
-  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center gap-3", className), children: [
-    /* @__PURE__ */ jsxRuntime.jsx("h2", { className: "text-base font-semibold tracking-tight text-foreground", children }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "h-px flex-1 bg-border" })
+function MonthHeading({ children, aside, className }) {
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("sticky-heading flex items-baseline justify-between gap-3 pb-2 pt-3", className), children: [
+    /* @__PURE__ */ jsxRuntime.jsx("h2", { className: "text-[1.3125rem] font-bold leading-7 tracking-[-0.022em]", children }),
+    aside && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-sm tabular-nums text-muted-foreground", children: aside })
   ] });
 }
 function InfiniteScrollTrigger({
@@ -1939,9 +2295,9 @@ var ErrorBoundary = class extends React12.Component {
       "div",
       {
         role: "alert",
-        className: "mx-auto max-w-md space-y-4 rounded-lg border p-6 text-center",
+        className: "mx-auto max-w-md space-y-4 px-6 py-16 text-center",
         children: [
-          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-medium", children: labels.pageError }),
+          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xl font-bold tracking-tight", children: labels.pageError }),
           /* @__PURE__ */ jsxRuntime.jsx(Button, { onClick: () => window.location.reload(), children: labels.reload })
         ]
       }
@@ -1953,7 +2309,7 @@ function LoadError({ onRetry, retrying = false }) {
     "div",
     {
       role: "alert",
-      className: "flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4",
+      className: "flex flex-wrap items-center gap-3 ui-rise rounded-2xl bg-destructive/10 p-4",
       children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.AlertCircle, { "aria-hidden": true, className: "h-5 w-5 shrink-0 text-destructive" }),
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "min-w-0 flex-1 text-sm", children: labels.loadError }),
@@ -2032,6 +2388,13 @@ function useAutosave(save) {
     return !failed.current;
   }, []);
   return { status, save: trigger, flush };
+}
+function useAutoList() {
+  const [ref] = react.useAutoAnimate({
+    duration: 260,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+  });
+  return ref;
 }
 
 // src/lib/dates.ts
@@ -2248,6 +2611,13 @@ Object.defineProperty(exports, "toast", {
 });
 exports.AppBrand = AppBrand;
 exports.AppShell = AppShell;
+exports.ArtBarcode = ArtBarcode;
+exports.ArtColumns = ArtColumns;
+exports.ArtDots = ArtDots;
+exports.ArtImage = ArtImage;
+exports.ArtProfile = ArtProfile;
+exports.ArtRings = ArtRings;
+exports.ArtTracks = ArtTracks;
 exports.Autocomplete = Autocomplete;
 exports.AutosaveIndicator = AutosaveIndicator;
 exports.Badge = Badge;
@@ -2262,6 +2632,8 @@ exports.Checkbox = Checkbox;
 exports.Collapsible = Collapsible;
 exports.ConfirmDialog = ConfirmDialog;
 exports.CopyButton = CopyButton;
+exports.Cover = Cover;
+exports.CoverStat = CoverStat;
 exports.DateInput = DateInput;
 exports.Dialog = Dialog;
 exports.DialogClose = DialogClose;
@@ -2286,6 +2658,7 @@ exports.DropdownMenuTrigger = DropdownMenuTrigger;
 exports.EmptyState = EmptyState;
 exports.ErrorBoundary = ErrorBoundary;
 exports.Field = Field;
+exports.Figure = Figure;
 exports.FileDropzone = FileDropzone;
 exports.FilePreview = FilePreview;
 exports.FilterChip = FilterChip;
@@ -2302,7 +2675,9 @@ exports.LoadError = LoadError;
 exports.MONEY_LOCALE = MONEY_LOCALE;
 exports.Markdown = Markdown;
 exports.MonthHeading = MonthHeading;
+exports.PHONE = PHONE;
 exports.PageHeader = PageHeader;
+exports.PrimaryAction = PrimaryAction;
 exports.Progress = Progress;
 exports.SearchInput = SearchInput;
 exports.SectionHeading = SectionHeading;
@@ -2353,10 +2728,15 @@ exports.log = log;
 exports.parseLocalDate = parseLocalDate;
 exports.safeUrl = safeUrl;
 exports.todayISO = todayISO;
+exports.useAutoList = useAutoList;
 exports.useAutosave = useAutosave;
 exports.useClickOutside = useClickOutside;
 exports.useDebounce = useDebounce;
+exports.useDetailScreen = useDetailScreen;
+exports.useIndicator = useIndicator;
+exports.useMediaQuery = useMediaQuery;
 exports.useTheme = useTheme;
+exports.withViewTransition = withViewTransition;
 exports.youtubeEmbedUrl = youtubeEmbedUrl;
 //# sourceMappingURL=index.cjs.map
 //# sourceMappingURL=index.cjs.map

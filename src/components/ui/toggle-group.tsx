@@ -1,11 +1,12 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useIndicator } from "../../hooks/useIndicator";
 
 export interface ToggleGroupOption<T extends string> {
   value: T;
-  /** Lo que se ve: texto, un icono, o los dos. */
+  /** What is seen: text, an icon, or both. */
   label: React.ReactNode;
-  /** Texto accesible cuando el label es solo un icono. */
+  /** Accessible text when the label is only an icon. */
   title?: string;
   disabled?: boolean;
 }
@@ -15,24 +16,16 @@ export interface ToggleGroupProps<T extends string> {
   onChange: (value: T) => void;
   options: ToggleGroupOption<T>[];
   size?: "sm" | "default";
-  /** Ocupa todo el ancho, repartiendo las opciones en partes iguales. */
+  /** Takes the whole width, in equal parts. */
   block?: boolean;
   className?: string;
-  /** Etiqueta del grupo para lectores de pantalla. */
+  /** The group's name for a screen reader. */
   label?: string;
 }
 
 /**
- * Control segmentado: varias opciones excluyentes, una elegida.
- *
- * Botones nativos y no Radix a propósito. El foco por tabulación entre botones
- * ya funciona, y la alternativa costaría una dependencia más en el kit para
- * ganar el roving tabindex — que en un grupo de dos o tres opciones no cambia
- * nada.
- *
- * Es la forma correcta para un puñado de opciones que se comparan de un
- * vistazo (👍/😐/👎, timeline/calendario). Con más de cuatro, o si las opciones
- * no entran en una línea, va un `Select`.
+ * Segmented control: a few exclusive options with one always chosen, and a pill
+ * that slides to it. With more than four, or if they do not fit, use a `Select`.
  */
 export function ToggleGroup<T extends string>({
   value,
@@ -43,16 +36,19 @@ export function ToggleGroup<T extends string>({
   className,
   label,
 }: ToggleGroupProps<T>) {
+  const { container, indicator } = useIndicator<HTMLDivElement>(value);
   return (
     <div
+      ref={container}
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg bg-muted p-1",
+        "relative inline-flex items-center rounded-[0.875rem] bg-foreground/[0.06] p-1",
         block && "flex w-full",
-        className
+        className,
       )}
     >
+      <span ref={indicator} aria-hidden className="indicator ui-thumb" />
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -62,15 +58,14 @@ export function ToggleGroup<T extends string>({
             title={option.title}
             aria-label={option.title}
             aria-pressed={selected}
+            data-active={selected}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
-              size === "sm" ? "h-7 px-2 text-xs" : "h-8 px-3 text-sm",
+              "press relative z-[1] inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[0.6875rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
+              size === "sm" ? "h-9 min-w-10 px-3 text-sm" : "h-10 min-w-11 px-4 text-[0.9375rem]",
               block && "flex-1",
-              selected
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+              selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}

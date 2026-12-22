@@ -9,7 +9,7 @@
 | [development.md](development.md) | How-to / Tutorial | Compilar el kit, publicar una versión, adoptarlo en una app nueva, troubleshooting. |
 | [architecture.md](architecture.md) | Explanation | Decisiones de diseño: por qué CSS plano, por qué build dual, por qué `dist/` commiteado. |
 | [components.md](components.md) | Reference | Todos los componentes y hooks exportados, con sus props. |
-| [tokens.md](tokens.md) | Reference | Todos los tokens de color, radios y tipografía, y su mapeo a clases de Tailwind. |
+| [tokens.md](tokens.md) | Reference | Todos los tokens de color, radios, movimiento y tipografía, y su mapeo a clases de Tailwind. |
 
 Otros archivos relevantes en la raíz del repo:
 

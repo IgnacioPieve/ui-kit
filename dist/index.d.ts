@@ -1,6 +1,6 @@
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import * as React from 'react';
-import { ComponentType, ReactNode, Component, ErrorInfo, RefObject } from 'react';
+import { ComponentType, ReactNode, ElementType, Component, ErrorInfo, RefObject } from 'react';
 import { VariantProps } from 'class-variance-authority';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
@@ -41,39 +41,20 @@ declare const Select: React.ForwardRefExoticComponent<React.SelectHTMLAttributes
 
 declare const Switch: React.ForwardRefExoticComponent<Omit<SwitchPrimitive.SwitchProps & React.RefAttributes<HTMLButtonElement>, "ref"> & React.RefAttributes<HTMLButtonElement>>;
 
-/**
- * Casilla de selección.
- *
- * Un solo tamaño (16px) y a propósito: es también el blanco de toque en el
- * teléfono, y achicarlo desde una app lo vuelve imposible de apretar con el
- * pulgar. Si hace falta que ocupe menos, lo que se ajusta es el espacio
- * alrededor, no la casilla.
- *
- * Soporta el estado indeterminado de Radix (`checked="indeterminate"`), que es
- * lo que dibuja una selección parcial: sin él, una casilla de "seleccionar
- * todo" arriba de una lista a medio marcar tiene que mentir en un sentido o en
- * el otro.
- */
+/** Selection box. Supports `checked="indeterminate"` for a partial selection. */
 declare const Checkbox: React.ForwardRefExoticComponent<Omit<CheckboxPrimitive.CheckboxProps & React.RefAttributes<HTMLButtonElement>, "ref"> & React.RefAttributes<HTMLButtonElement>>;
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-    /**
-     * La tarjeta entera abre algo.
-     *
-     * Es una sola respuesta a una pregunta que seis pantallas contestaban de tres
-     * maneras —`hover:bg-accent` en supermercado, `hover:border-primary/40
-     * hover:bg-accent/30` en gastos y salud—, así que dos listas de la misma
-     * familia reaccionaban distinto al mismo gesto.
-     */
+    /** The whole surface opens something. */
     interactive?: boolean;
-    /**
-     * Renderiza el hijo en vez de un `<div>`, con las clases de la tarjeta
-     * encima. Es la forma de que una tarjeta clickeable **sea** el `<Link>`: un
-     * `<div onClick>` no entra en el orden de tabulación, no se abre en otra
-     * pestaña y no muestra a dónde va.
-     */
+    /** Renders the child instead of a `<div>`, so a clickable card **is** its link:
+     * it takes focus, opens in a new tab and says where it goes. */
     asChild?: boolean;
 }
+/**
+ * A quiet surface, for the few things that need one: a chart, a picture, a form.
+ * Lists do not. Inside `.record-list` a card is a plain row.
+ */
 declare const Card: React.ForwardRefExoticComponent<CardProps & React.RefAttributes<HTMLDivElement>>;
 declare const CardHeader: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;
 declare const CardTitle: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLHeadingElement> & React.RefAttributes<HTMLHeadingElement>>;
@@ -106,9 +87,9 @@ declare const Progress: React.ForwardRefExoticComponent<ProgressProps & React.Re
 
 interface ToggleGroupOption<T extends string> {
     value: T;
-    /** Lo que se ve: texto, un icono, o los dos. */
+    /** What is seen: text, an icon, or both. */
     label: React.ReactNode;
-    /** Texto accesible cuando el label es solo un icono. */
+    /** Accessible text when the label is only an icon. */
     title?: string;
     disabled?: boolean;
 }
@@ -117,23 +98,15 @@ interface ToggleGroupProps<T extends string> {
     onChange: (value: T) => void;
     options: ToggleGroupOption<T>[];
     size?: "sm" | "default";
-    /** Ocupa todo el ancho, repartiendo las opciones en partes iguales. */
+    /** Takes the whole width, in equal parts. */
     block?: boolean;
     className?: string;
-    /** Etiqueta del grupo para lectores de pantalla. */
+    /** The group's name for a screen reader. */
     label?: string;
 }
 /**
- * Control segmentado: varias opciones excluyentes, una elegida.
- *
- * Botones nativos y no Radix a propósito. El foco por tabulación entre botones
- * ya funciona, y la alternativa costaría una dependencia más en el kit para
- * ganar el roving tabindex — que en un grupo de dos o tres opciones no cambia
- * nada.
- *
- * Es la forma correcta para un puñado de opciones que se comparan de un
- * vistazo (👍/😐/👎, timeline/calendario). Con más de cuatro, o si las opciones
- * no entran en una línea, va un `Select`.
+ * Segmented control: a few exclusive options with one always chosen, and a pill
+ * that slides to it. With more than four, or if they do not fit, use a `Select`.
  */
 declare function ToggleGroup<T extends string>({ value, onChange, options, size, block, className, label, }: ToggleGroupProps<T>): React.JSX.Element;
 
@@ -164,25 +137,19 @@ declare const DialogTitle: React.ForwardRefExoticComponent<Omit<DialogPrimitive.
 declare const DialogDescription: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React.RefAttributes<HTMLParagraphElement>, "ref"> & React.RefAttributes<HTMLParagraphElement>>;
 
 /**
- * Una hoja que sube desde abajo en el teléfono y es un diálogo centrado desde
- * `sm` para arriba.
+ * A sheet that comes up from the bottom on the phone, and is a centred dialog
+ * from `sm` up. Radix underneath: focus is trapped, Escape and tapping outside
+ * close it.
  *
- * Es el mismo `Dialog` de Radix —foco atrapado, Escape, tocar afuera cierra—
- * con otra forma. En el teléfono un diálogo centrado es el peor lugar para una
- * lista: el teclado sube, tapa la mitad de abajo, y lo que queda para elegir es
- * una franja de 150px en el medio. Pegada abajo, la hoja queda a mano del
- * pulgar; con `size="full"` ocupa la pantalla entera, que es lo que necesita
- * un selector con buscador.
- *
- * Las partes arman una columna: `SheetHeader` y `SheetFooter` quedan fijos y
- * `SheetBody` es lo único que scrollea, así un botón de "Crear" o "Guardar" no
- * se va de la pantalla con una lista larga.
+ * Its parts are a column: header and footer stay, `SheetBody` is the only thing
+ * that scrolls. On the phone the header follows the finger, and letting go past
+ * the threshold closes it.
  */
 declare const Sheet: React.FC<DialogPrimitive.DialogProps>;
 declare const SheetTrigger: React.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React.RefAttributes<HTMLButtonElement>>;
 declare const SheetClose: React.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React.RefAttributes<HTMLButtonElement>>;
 interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
-    /** `auto`: la altura de su contenido. `full`: toda la pantalla en el teléfono. */
+    /** `auto`: as tall as its content. `full`: the whole screen on the phone. */
     size?: "auto" | "full";
     hideClose?: boolean;
 }
@@ -191,7 +158,7 @@ declare const SheetHeader: {
     ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
     displayName: string;
 };
-/** Lo único que scrollea. Llega hasta los bordes de la hoja. */
+/** The only part that scrolls. It reaches the edges of the sheet. */
 declare const SheetBody: {
     ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
     displayName: string;
@@ -219,16 +186,11 @@ declare const DropdownMenuSubContent: React.ForwardRefExoticComponent<Omit<Dropd
 declare const DropdownMenuLabel: React.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuLabelProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
 declare const DropdownMenuSeparator: React.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
 
-/**
- * Toasts de la app. Se monta una vez en el root.
- *
- * `theme="system"` alcanza porque sonner lee la clase `dark` del `<html>`,
- * que es la misma que maneja `useTheme`.
- */
+/** The app's toasts, mounted once at the root. Their skin is in `styles.css`. */
 declare function Toaster(): React.JSX.Element;
 
 interface AppBrandProps {
-    /** Icono de lucide-react (o cualquier componente que acepte `className`). */
+    /** A lucide icon, or anything that accepts `className`. */
     icon: ComponentType<{
         className?: string;
     }>;
@@ -236,21 +198,140 @@ interface AppBrandProps {
     className?: string;
 }
 declare function AppBrand({ icon: Icon, title, className }: AppBrandProps): React.JSX.Element;
+interface AppNavItem {
+    to: string;
+    label: string;
+    icon: ComponentType<{
+        className?: string;
+    }>;
+    /** Other paths that belong to this section, such as its detail screens. */
+    match?: string[];
+}
 interface AppShellProps {
-    /** Normalmente un `<AppBrand />`, opcionalmente envuelto en un link. */
+    /** Usually an `<AppBrand />` wrapped in the app's own link. */
     brand: ReactNode;
-    /**
-     * Navegación principal: los links entre secciones. En el teléfono baja a su
-     * propia fila; en escritorio va en la misma línea, antes de `actions`.
-     */
-    nav?: ReactNode;
-    /** Botones de la derecha del header (tema, backup, etc.). */
+    /** The sections: a floating dock on the phone, a rail or sidebar above it. */
+    nav?: AppNavItem[];
+    /** The router's `Link`. The kit has no router of its own. */
+    link?: ElementType;
+    /** The current path: chooses the active section and resets the scroll. */
+    pathname?: string;
+    /** Icon buttons (theme, backup…). */
     actions?: ReactNode;
     children: ReactNode;
-    /** Clases extra para el `<main>`. */
     className?: string;
 }
-declare function AppShell({ brand, nav, actions, children, className, }: AppShellProps): React.JSX.Element;
+declare function AppShell({ brand, nav, link: Link, pathname, actions, children, className, }: AppShellProps): React.JSX.Element;
+
+interface CoverProps {
+    /** For a screen with no number of its own: its name, in a shorter cover. */
+    title?: string;
+    /** What the number is. Plain words, sentence case. */
+    label?: ReactNode;
+    /** The number, already formatted. It is drawn as a `Figure`. */
+    value?: string;
+    /** One line under it. */
+    detail?: ReactNode;
+    /** Secondary figures: under the number on the phone, at its right above it. */
+    aside?: ReactNode;
+    /** One of the `Art*` drawings, made from the screen's own data. */
+    art?: ReactNode;
+    /** What the bar shows once the cover scrolled away. Default: `value`. */
+    compact?: ReactNode;
+    /** Replaces the text block, for a cover that is itself a control. */
+    children?: ReactNode;
+    className?: string;
+}
+/**
+ * The opening of a screen: a full field of the app's colour with the number you
+ * came for, and a drawing made of your own data growing from the right edge.
+ *
+ * It renders into the shell, above the sheet, wherever it is written.
+ */
+declare function Cover({ title, label, value, detail, aside, art, compact, children, className, }: CoverProps): React.JSX.Element | null;
+interface CoverStatProps {
+    label: ReactNode;
+    value: ReactNode;
+    hint?: ReactNode;
+}
+/** A secondary figure for the cover's `aside`. */
+declare function CoverStat({ label, value, hint }: CoverStatProps): React.JSX.Element;
+
+interface FigureProps {
+    /** Already formatted: "$ 1,234.50", "48", "US$ 20.00". */
+    children: string;
+    /** Sizes this figure as if it were as long as another: figures shown side by
+     * side share one size. */
+    like?: string;
+    className?: string;
+}
+/**
+ * The number a screen is about.
+ *
+ * The symbol and the cents step back so the amount reads at a glance, and each
+ * digit rolls to its new value **when the value changes** — never on load, and
+ * never through made-up numbers in between.
+ */
+declare function Figure({ children, like, className }: FigureProps): React.JSX.Element;
+
+interface ArtColumnsProps {
+    /** `solid` is what stands out; `soft` completes the column. */
+    data: {
+        solid: number;
+        soft?: number;
+    }[];
+}
+/** A skyline: one column per month or per day. */
+declare function ArtColumns({ data }: ArtColumnsProps): React.JSX.Element;
+/** A barcode whose bars are the lines of a receipt. */
+declare function ArtBarcode({ weights }: {
+    weights: number[];
+}): React.JSX.Element;
+interface ArtDotsProps {
+    /** `at` is 0 (oldest) to 1 (now); `weight` sizes the dot. */
+    points: {
+        at: number;
+        weight?: number;
+    }[];
+}
+/** A line of time with a dot for each thing that happened on it. */
+declare function ArtDots({ points }: ArtDotsProps): React.JSX.Element;
+/** A landscape: the running total, step by step. */
+declare function ArtProfile({ values }: {
+    values: number[];
+}): React.JSX.Element | null;
+/** Two-part bars running off the right edge, one per item. */
+declare function ArtTracks({ items }: {
+    items: {
+        solid: number;
+        soft: number;
+    }[];
+}): React.JSX.Element;
+/** A circle per pending thing, filled once it is done. Beyond `limit` it stops
+ * counting: a wall of circles says nothing. */
+declare function ArtRings({ done, total, limit }: {
+    done: number;
+    total: number;
+    limit?: number;
+}): React.JSX.Element;
+/** A photograph, taken into the field's own colour. */
+declare function ArtImage({ src }: {
+    src: string;
+}): React.JSX.Element;
+
+/**
+ * The screen's main action. On the phone it leaves the page and docks at the
+ * thumb; above it, it stays where it was written.
+ *
+ * Takes one `<Button>` (or `<Button asChild><Link/></Button>`) with an icon and
+ * its text in a `<span>`: the dock hides the span and keeps it for a reader.
+ */
+declare function PrimaryAction({ children }: {
+    children: ReactNode;
+}): React.JSX.Element | null;
+
+/** Marks the current screen as a detail for as long as the caller is mounted. */
+declare function useDetailScreen(active?: boolean): void;
 
 interface ThemeToggleProps {
     label?: string;
@@ -297,13 +378,7 @@ interface SearchInputProps {
      */
     autoFocus?: boolean;
 }
-/**
- * Buscador con lupa y botón de limpiar.
- *
- * **No trae ancho ni `flex-1`**: cómo se reparte el espacio es una decisión del
- * contenedor, no del campo. Para que ocupe el resto de una fila, `className="flex-1"`
- * en el call site.
- */
+/** Search field. It brings no width: how a row is shared is up to the row. */
 declare function SearchInput({ value, onChange, placeholder, className, clearable, clearLabel, autoFocus, }: SearchInputProps): React.JSX.Element;
 
 interface DateInputProps extends Omit<InputProps, "type" | "className"> {
@@ -331,37 +406,12 @@ interface DateInputProps extends Omit<InputProps, "type" | "className"> {
     clearLabel?: string;
 }
 /**
- * Campo de fecha que se ve aunque esté vacío, y que se puede vaciar.
+ * A date field that is visible while empty and can be emptied.
  *
- * `input[type=date]` vacío **no muestra nada en iOS**: ni el `dd/mm/aaaa` que
- * dibujan Chrome y Firefox ni el `placeholder`, que el HTML ignora en los
- * campos de fecha. Queda un rectángulo en blanco que recién se entiende cuando
- * ya tiene una fecha adentro — y si el campo no trae un `<Label>` al lado,
- * tampoco hay forma de saber cuál de los dos es "desde" y cuál "hasta". El
- * `title` no cubre eso: en un teléfono no hay hover.
- *
- * Acá el texto lo pone el kit, en un `<span>` encima del campo, y se va al
- * enfocarlo para no taparle al usuario lo que está escribiendo. En los
- * navegadores que sí dibujan el formato nativo, el campo vacío va en
- * `text-transparent` para que no se superpongan los dos — y de paso el formato
- * queda en español en todos lados, porque el nativo lo elige el idioma del
- * navegador y no el `lang` del documento: un Chrome en inglés escribe
- * `mm/dd/yyyy` sobre una app que está entera en castellano.
- *
- * **El texto no es opcional; el que lo explica, sí.** Sin `placeholder` el
- * campo vacío dibuja igual `dd/mm/aaaa`, para que la trampa de iOS no dependa
- * de que cada call site se acuerde. Con `placeholder` dice además qué campo es
- * —"Desde", "Sin fecha"— que es lo único que un rectángulo no puede contar
- * solo, y ahí sí conviene pasarlo.
- *
- * **La X para vaciarlo también la pone el kit.** La del navegador no alcanza:
- * en Android directamente no existe, y donde existe es un blanco de toque de
- * doce píxeles, así que desde el celular no había forma de volver a "sin
- * fecha". Estaba escrita a mano en tres apps antes de vivir acá.
- *
- * Para una fecha **obligatoria** va `clearable={false}`. `<Input type="date" />`
- * pelado ya no es la alternativa recomendada para nada: no dibuja el vacío ni
- * respeta el formato del idioma de la app.
+ * iOS draws nothing inside an empty `input[type=date]`: no format, no
+ * placeholder. The kit draws the text itself, over the field, and hides it on
+ * focus. The clear button is the kit's too, because Android has none.
+ * For a date that must exist, `clearable={false}`.
  */
 declare const DateInput: React.ForwardRefExoticComponent<DateInputProps & React.RefAttributes<HTMLInputElement>>;
 
@@ -375,44 +425,30 @@ interface EmptyStateProps {
     action?: ReactNode;
     className?: string;
 }
-/** Caja punteada para listas vacías o búsquedas sin resultados. */
+/** An empty list, or a search with no results. */
 declare function EmptyState({ icon: Icon, title, description, action, className, }: EmptyStateProps): React.JSX.Element;
 
 interface PageHeaderProps {
-    /**
-     * El "Volver".
-     *
-     * Lo trae la app porque el kit no conoce el router: normalmente un
-     * `<Button asChild variant="ghost" size="sm"><Link to="…">…</Link></Button>`,
-     * o un botón con `onClick` cuando hay que volver por historia o vaciar el
-     * autoguardado antes de irse.
-     */
+    /** The app's own "back": a `<Button asChild variant="ghost"><Link/></Button>`,
+     * or a button when it has to flush an autosave before leaving. */
     back?: ReactNode;
-    /** El nombre de la pantalla. Se corta con puntos suspensivos, no envuelve. */
-    title?: string;
-    /**
-     * Lo que le está pasando a **esta** página: el indicador de autoguardado, el
-     * estado de un ticket. Va pegado al título y no con las acciones, porque no
-     * es algo que se pueda tocar.
-     */
+    /** The name of the screen. It wraps; it is never cut. */
+    title?: ReactNode;
+    /** What is happening to **this** page (autosave, a state). Not an action. */
     status?: ReactNode;
-    /** Botones, contra el borde derecho. Envuelven en el teléfono. */
+    /** Buttons. In the bar on the phone, at the right above it. */
     actions?: ReactNode;
+    /** More about the thing, under the title. */
+    children?: ReactNode;
+    art?: ReactNode;
     className?: string;
 }
 /**
- * El encabezado de una pantalla de detalle: volver, qué es, y qué se puede
- * hacer con eso.
- *
- * **Envuelve, siempre.** Ocho pantallas escribían esta fila a mano y con cuatro
- * formas distintas —`justify-between` acá, `gap-3` allá, el indicador antes del
- * título en una y después en otra—, y ninguna envolvía: los botones del kit
- * llevan `whitespace-nowrap`, así que una fila de cuatro no se achica, se sale.
- * En el ticket de supermercado eso dejó el botón de borrar **fuera de la
- * pantalla**, sin manera de borrar un ticket desde el celular y con el build en
- * verde. Acá la fila envuelve y cada grupo es `shrink-0`.
+ * The opening of a detail screen: the same field as the cover, holding a name
+ * instead of a number. On the phone "back" and the actions take over the bar,
+ * and the dock leaves.
  */
-declare function PageHeader({ back, title, status, actions, className, }: PageHeaderProps): React.JSX.Element;
+declare function PageHeader({ back, title, status, actions, children, art, className }: PageHeaderProps): React.JSX.Element | null;
 
 interface SkeletonListProps {
     /** Cuántas filas fantasma. Las que entren en una pantalla, no más. */
@@ -420,16 +456,7 @@ interface SkeletonListProps {
     /** Clases de cada fila; sirve sobre todo para darle el alto de la de verdad. */
     className?: string;
 }
-/**
- * La lista mientras carga: unas filas del alto que van a tener las reales.
- *
- * Cinco pantallas escribían el mismo `Array.from(...).map(<Skeleton />)` con
- * cinco largos y tres separaciones distintas, y tres más mostraban un spinner
- * centrado —que además de verse distinto colapsa el alto de la página y hace
- * saltar todo cuando llegan los datos—.
- *
- * `aria-hidden` porque no hay nada que leer: son cajas grises.
- */
+/** The list while it loads: a few rows, as tall as the real ones will be. */
 declare function SkeletonList({ count, className }: SkeletonListProps): React.JSX.Element;
 
 interface FieldProps {
@@ -440,23 +467,8 @@ interface FieldProps {
     className?: string;
 }
 /**
- * Un control con su título encima. La unidad de todo formulario y de todo
- * panel de filtros de la familia.
- *
- * Estaba escrito veintidós veces —`<div className="space-y-1.5"><Label …>`— en
- * siete archivos de cuatro apps. No es que costara escribirlo: es que cada
- * copia es una oportunidad de que una quede en `space-y-2`, y entonces dos
- * formularios de la misma familia respiran distinto sin que nadie sepa por qué.
- *
- * **El título va en `block`**, y eso no es cosmético: un `<label>` es inline,
- * así que al lado de un hijo inline —una cápsula de chips— se le sentaba en la
- * misma línea, mientras que al lado de un `<Input>` (block) quedaba arriba. El
- * mismo componente daba dos layouts según lo que le tocara adentro.
- *
- * **El `min-w-0`** deja que el campo se angoste cuando es celda de una grilla:
- * una celda mide `min-width: auto` —el ancho de su contenido— así que algo que
- * sabe scrollear adentro suyo ensanchaba la celda, la grilla y la página, y se
- * veía como el teléfono yéndose de costado.
+ * A control with its title above it. The label is `block` so an inline child does
+ * not end up beside it, and `min-w-0` lets the field narrow inside a grid.
  */
 declare function Field({ label, htmlFor, children, className }: FieldProps): React.JSX.Element;
 
@@ -465,17 +477,8 @@ interface FormActionsProps {
     className?: string;
 }
 /**
- * El pie de un editor: pegado abajo en el teléfono, una fila más en escritorio.
- *
- * **El sangrado negativo tiene que ser exactamente el padding del `container`**
- * —1rem abajo de `sm`— para que la barra llegue de borde a borde sin pasarse.
- * Y por eso vive acá: ese padding es una decisión del preset, no de la app.
- * Escrito a mano en dos apps, una lo puso en `-mx-6` contra un container de
- * `px-4` y la página entera se iba 16px de costado en un iPhone —con el build
- * en verde, sin error, y sin nada cerca del botón que lo explicara—.
- *
- * Envuelve, además: son botones con `whitespace-nowrap`, así que tres de ellos
- * no se achican, se van.
+ * The foot of an editor: pinned above the home indicator on the phone, one more
+ * row on anything wider. The negative margin is exactly the sheet's padding.
  */
 declare function FormActions({ children, className }: FormActionsProps): React.JSX.Element;
 
@@ -493,111 +496,73 @@ interface SelectionBarProps {
     className?: string;
 }
 /**
- * La barra flotante de lo seleccionado: cuántas filas, cuánto suman, qué se
- * puede hacer con ellas y una X para soltarlas.
- *
- * **Una sola tarjeta y no piezas sueltas flotando**: el total, el botón y la X
- * con su sombra cada uno envolvían en dos filas desparejas en el teléfono.
- *
- * **El aire de abajo también es de acá.** Una barra fija tapa la última fila
- * de la lista, y la forma de que no la tape es un espaciador de su mismo alto
- * al final de la página. Estaba escrita en dos apps y solo una se había
- * acordado del espaciador: en la otra, la última factura no se podía tildar
- * con la barra abierta.
+ * What is selected: how many rows, what they add up to and what can be done with
+ * them. It takes the dock's place at the bottom edge while it is there, and
+ * leaves room so it never covers the last row.
  */
 declare function SelectionBar({ count, label, total, children, onClear, clearLabel, className, }: SelectionBarProps): React.JSX.Element | null;
 
 interface FilterToolbarProps {
-    /** El buscador. Va solo en su fila y crece: pasale `className="flex-1"`. */
+    /** The search field. Give it `className="flex-1"`. */
     search?: ReactNode;
-    /** La acción principal de la pantalla ("Agregar…"), al lado del buscador. */
+    /** An action beside the search. The main one goes in a `PrimaryAction`. */
     action?: ReactNode;
-    /** Controles siempre a la vista: los que se tocan todos los días. */
+    /** Controls always in sight: the ones used every day. */
     children?: ReactNode;
-    /**
-     * Lo que vive detrás de "Filtros": lo de vez en cuando.
-     *
-     * Cada hijo es una celda de una grilla de dos columnas (una sola en el
-     * teléfono), normalmente un `Field`. Para uno que ocupe el ancho entero —una
-     * fila de chips, un grupo largo—, `className="sm:col-span-2"`.
-     */
+    /** The occasional ones, behind "Filtros". Each child is a cell of a
+     * two-column grid; `sm:col-span-2` takes both. */
     panel?: ReactNode;
-    /** Cuántos filtros están puestos. Es el número del badge. */
+    /** How many filters are on: the number on the button. */
     activeCount?: number;
-    /** Muestra "Limpiar filtros" cuando hay alguno puesto. */
+    /** Shows "Limpiar filtros" while any is on. */
     onClear?: () => void;
-    /** Alineado a la derecha; normalmente el conteo de resultados. */
+    /** At the right; usually the result count. */
     results?: ReactNode;
-    /** El panel arranca abierto (una pantalla que es sobre todo filtrar). */
     defaultOpen?: boolean;
     filtersLabel?: string;
     clearLabel?: string;
     className?: string;
 }
 /**
- * La barra de buscar y filtrar. Misma forma en todas las apps.
+ * Search and filter, the same way everywhere, with no box around it.
  *
- * Cinco pantallas resolvían esto cinco veces: dos `Select` sueltos en una fila,
- * una grilla de dos columnas, chips en una fila propia, un "limpiar" que
- * aparecía en una sí y en otra no. Cada una defendible sola; todas juntas,
- * cinco maneras de hacer la misma pregunta.
- *
- * El reparto es por frecuencia, no por tipo de control: **arriba lo de todos
- * los días** —el buscador, la acción principal, los dos o tres chips que se
- * tocan siempre— y **detrás de "Filtros" lo de vez en cuando**. Un filtro
- * escondido igual se anuncia: el badge del botón cuenta lo que está puesto, así
- * que una lista corta nunca es un misterio con el panel cerrado.
+ * On the phone the occasional filters open under a button. Inside a `.split`
+ * page on a wide screen the whole bar becomes a side column that stays in view,
+ * with every filter open.
  */
 declare function FilterToolbar({ search, action, children, panel, activeCount, onClear, results, defaultOpen, filtersLabel, clearLabel, className, }: FilterToolbarProps): React.JSX.Element;
 interface FilterChipProps {
     selected: boolean;
     onClick: () => void;
-    /** Emoji o icono a la izquierda. */
     icon?: ReactNode;
     children: ReactNode;
     title?: string;
     className?: string;
 }
-/**
- * Un filtro independiente que se prende y se apaga.
- *
- * Para conjuntos donde varias respuestas conviven —categorías, etiquetas—: cada
- * chip es su propia pregunta de sí o no. Cuando las respuestas son excluyentes
- * va `FilterChipGroup`, que las mete en una cápsula y las hace verse como lo
- * que son: una sola pregunta.
- */
-declare function FilterChip({ selected, onClick, icon, children, title, className, }: FilterChipProps): React.JSX.Element;
+/** An independent yes or no. For exclusive answers, `FilterChipGroup`. */
+declare function FilterChip({ selected, onClick, icon, children, title, className }: FilterChipProps): React.JSX.Element;
 interface FilterChipOption<T extends string> {
     value: T;
     label: ReactNode;
     icon?: ComponentType<{
         className?: string;
     }>;
-    /** El color del texto cuando está prendida. Por defecto, el del contenido. */
+    /** The colour of the text while chosen. */
     activeClassName?: string;
     title?: string;
 }
 interface FilterChipGroupProps<T extends string> {
-    /** No se ve: el grupo se lee por el fondo. Es para el lector de pantalla. */
+    /** For a screen reader. */
     label: string;
     options: FilterChipOption<T>[];
-    /** `null` es "no me importa", que es el estado natural de un filtro. */
+    /** `null` is "any", the natural state of a filter. */
     value: T | null;
     onChange: (next: T | null) => void;
     className?: string;
 }
 /**
- * Una pregunta y sus respuestas, en una cápsula.
- *
- * El fondo es lo que agrupa: sin él, siete chips en fila son siete opciones
- * sueltas que hay que leer enteras para entender que "Visto" y "Estrenado" no
- * son lo mismo. Adentro son excluyentes —una pregunta, una respuesta— pero
- * entre cápsulas se acumulan, que es como se piden las cosas útiles: sin ver
- * **y** estrenado es lo que puedo poner esta noche.
- *
- * Se apaga tocando la respuesta prendida, y por eso no es `ToggleGroup`: aquel
- * obliga a tener siempre una elegida, que para un filtro significa agregarle un
- * "Todos" a cada grupo — una opción más para decir que no hay filtro.
+ * One question and its answers. Tapping the chosen answer clears it, which is
+ * why this is not a `ToggleGroup`. It scrolls inside itself when it does not fit.
  */
 declare function FilterChipGroup<T extends string>({ label, options, value, onChange, className, }: FilterChipGroupProps<T>): React.JSX.Element;
 
@@ -755,21 +720,23 @@ interface LinkPreviewProps {
 declare function LinkPreview({ url, title, compact, openLabel, className, }: LinkPreviewProps): React.JSX.Element;
 
 interface SectionHeadingProps {
-    /** Emoji o icono a la izquierda. */
+    /** An emoji or icon before the text. */
     icon?: ReactNode;
     children: ReactNode;
-    /** Contenido alineado a la derecha (botones). */
+    /** Buttons, at the right. */
     actions?: ReactNode;
     className?: string;
 }
-/** Título de sección dentro de una página. */
-declare function SectionHeading({ icon, children, actions, className, }: SectionHeadingProps): React.JSX.Element;
+/** The title of a section inside a page. */
+declare function SectionHeading({ icon, children, actions, className }: SectionHeadingProps): React.JSX.Element;
 interface MonthHeadingProps {
     children: ReactNode;
+    /** At the right: how many, how much. */
+    aside?: ReactNode;
     className?: string;
 }
-/** Encabezado de un grupo por mes, con línea divisoria a la derecha. */
-declare function MonthHeading({ children, className }: MonthHeadingProps): React.JSX.Element;
+/** The heading of a month's rows. It holds its place while they scroll by. */
+declare function MonthHeading({ children, aside, className }: MonthHeadingProps): React.JSX.Element;
 
 interface InfiniteScrollTriggerProps {
     /** Se dispara cuando el centinela entra en viewport. */
@@ -807,15 +774,10 @@ interface LoadErrorProps {
 declare function LoadError({ onRetry, retrying }: LoadErrorProps): React.JSX.Element;
 
 type Theme = "light" | "dark";
-/**
- * Tema claro/oscuro persistido en localStorage, con el sistema como default.
- *
- * Aplica la clase `dark` en `<html>`, que es lo que lee `darkMode: "class"`
- * del preset.
- */
+/** Light or dark, remembered, with the system as default. `AppShell` applies it. */
 declare function useTheme(): {
     theme: Theme;
-    setTheme: React.Dispatch<React.SetStateAction<Theme>>;
+    setTheme: (next: Theme) => void;
     toggle: () => void;
 };
 
@@ -827,6 +789,31 @@ declare function useDebounce<T>(value: T, delay?: number): T;
  * Se usa para cerrar dropdowns y autocompletes hechos a mano.
  */
 declare function useClickOutside(ref: RefObject<HTMLElement | null>, handler: () => void, enabled?: boolean): void;
+
+/**
+ * Rows that arrive, leave or move do it visibly. Put the ref on the element
+ * whose **direct children** are the rows.
+ *
+ * It animates changes and nothing else: the first paint of a long list is
+ * immediate, and it honours `prefers-reduced-motion`.
+ */
+declare function useAutoList<T extends HTMLElement>(): React.RefCallback<T>;
+
+/**
+ * Drives the pill that travels behind the chosen option.
+ *
+ * Measures the child carrying `data-active="true"` and writes its box onto the
+ * indicator, so CSS can animate between the two. The first placement is not
+ * animated: a pill that flies in from the corner on load is noise.
+ */
+declare function useIndicator<T extends HTMLElement>(active: unknown): {
+    container: React.RefObject<T>;
+    indicator: React.RefObject<HTMLSpanElement>;
+};
+
+declare function useMediaQuery(query: string): boolean;
+/** Below the rail: colour bar on top, dock at the bottom. */
+declare const PHONE = "(max-width: 767px)";
 
 /** Une clases de Tailwind resolviendo conflictos (la última gana). */
 declare function cn(...inputs: ClassValue[]): string;
@@ -923,6 +910,16 @@ declare function downloadJson(data: unknown, filename: string): void;
 /** Lee el `filename="..."` de un header `Content-Disposition`. */
 declare function filenameFromDisposition(disposition: string | null, fallback: string): string;
 
+/**
+ * Runs an update inside a View Transition, so an element that carries the same
+ * `view-transition-name` before and after travels between both places.
+ * Without support —or with reduced motion— the update simply happens.
+ *
+ * `arrival` is a selector for the element at the other end: a lazy route paints
+ * its fallback first, and the picture has to wait (briefly) for the real one.
+ */
+declare function withViewTransition(update: () => void, arrival?: string): Promise<void>;
+
 declare class HttpError extends Error {
     readonly status: number;
     constructor(status: number, message: string);
@@ -1011,5 +1008,5 @@ declare const labels: {
 };
 type Labels = typeof labels;
 
-export { AppBrand, AppShell, Autocomplete, AutosaveIndicator, Badge, Button, CameraButton, Card, CardContent, CardFooter, CardHeader, CardTitle, Checkbox, Collapsible, ConfirmDialog, CopyButton, DateInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, Field, FileDropzone, FilePreview, FilterChip, FilterChipGroup, FilterToolbar, FormActions, HttpError, InfiniteScrollTrigger, Input, LOCALE, Label, LinkPreview, LoadError, MONEY_LOCALE, Markdown, MonthHeading, PageHeader, Progress, SearchInput, SectionHeading, Select, SelectionBar, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Skeleton, SkeletonList, Spinner, Switch, Textarea, ThemeToggle, Toaster, ToggleGroup, badgeVariants, buildQuery, buttonVariants, capitalize, cn, copyToClipboard, createHttpClient, downloadBlob, downloadJson, fileKind, filenameFromDisposition, formatAmount, formatCurrency, formatDate, formatDayMonth, formatFileSize, formatMonthYear, formatShortDate, genId, groupByMonth, inputVariants, labels, linkHost, linkKind, log, parseLocalDate, safeUrl, todayISO, useAutosave, useClickOutside, useDebounce, useTheme, youtubeEmbedUrl };
-export type { AppBrandProps, AppShellProps, AutocompleteProps, Autosave, AutosaveIndicatorProps, AutosaveStatus, BadgeProps, ButtonProps, CameraButtonProps, CardProps, CollapsibleProps, ConfirmDialogProps, CopyButtonProps, DateInputProps, EmptyStateProps, FieldProps, FileDropzoneProps, FileKind, FilePreviewProps, FilterChipGroupProps, FilterChipOption, FilterChipProps, FilterToolbarProps, FormActionsProps, HttpClient, HttpClientOptions, InfiniteScrollTriggerProps, InputProps, Labels, LinkKind, LinkPreviewProps, LoadErrorProps, MarkdownProps, MonthGroup, MonthHeadingProps, PageHeaderProps, ProgressProps, QueryParams, SearchInputProps, SectionHeadingProps, SelectionBarProps, SheetContentProps, SkeletonListProps, SpinnerProps, Theme, ThemeToggleProps, ToggleGroupOption, ToggleGroupProps };
+export { AppBrand, AppShell, ArtBarcode, ArtColumns, ArtDots, ArtImage, ArtProfile, ArtRings, ArtTracks, Autocomplete, AutosaveIndicator, Badge, Button, CameraButton, Card, CardContent, CardFooter, CardHeader, CardTitle, Checkbox, Collapsible, ConfirmDialog, CopyButton, Cover, CoverStat, DateInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, Field, Figure, FileDropzone, FilePreview, FilterChip, FilterChipGroup, FilterToolbar, FormActions, HttpError, InfiniteScrollTrigger, Input, LOCALE, Label, LinkPreview, LoadError, MONEY_LOCALE, Markdown, MonthHeading, PHONE, PageHeader, PrimaryAction, Progress, SearchInput, SectionHeading, Select, SelectionBar, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Skeleton, SkeletonList, Spinner, Switch, Textarea, ThemeToggle, Toaster, ToggleGroup, badgeVariants, buildQuery, buttonVariants, capitalize, cn, copyToClipboard, createHttpClient, downloadBlob, downloadJson, fileKind, filenameFromDisposition, formatAmount, formatCurrency, formatDate, formatDayMonth, formatFileSize, formatMonthYear, formatShortDate, genId, groupByMonth, inputVariants, labels, linkHost, linkKind, log, parseLocalDate, safeUrl, todayISO, useAutoList, useAutosave, useClickOutside, useDebounce, useDetailScreen, useIndicator, useMediaQuery, useTheme, withViewTransition, youtubeEmbedUrl };
+export type { AppBrandProps, AppNavItem, AppShellProps, ArtColumnsProps, ArtDotsProps, AutocompleteProps, Autosave, AutosaveIndicatorProps, AutosaveStatus, BadgeProps, ButtonProps, CameraButtonProps, CardProps, CollapsibleProps, ConfirmDialogProps, CopyButtonProps, CoverProps, CoverStatProps, DateInputProps, EmptyStateProps, FieldProps, FigureProps, FileDropzoneProps, FileKind, FilePreviewProps, FilterChipGroupProps, FilterChipOption, FilterChipProps, FilterToolbarProps, FormActionsProps, HttpClient, HttpClientOptions, InfiniteScrollTriggerProps, InputProps, Labels, LinkKind, LinkPreviewProps, LoadErrorProps, MarkdownProps, MonthGroup, MonthHeadingProps, PageHeaderProps, ProgressProps, QueryParams, SearchInputProps, SectionHeadingProps, SelectionBarProps, SheetContentProps, SkeletonListProps, SpinnerProps, Theme, ThemeToggleProps, ToggleGroupOption, ToggleGroupProps };

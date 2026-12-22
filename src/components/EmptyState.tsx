@@ -10,7 +10,7 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-/** Caja punteada para listas vacías o búsquedas sin resultados. */
+/** An empty list, or a search with no results. */
 export function EmptyState({
   icon: Icon,
   title,
@@ -21,20 +21,20 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-xl border bg-card px-6 py-10 text-center sm:py-14",
+        "ui-rise flex flex-col items-center px-6 py-14 text-center sm:py-20",
         className,
       )}
     >
       {Icon && (
-        <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
-          <Icon aria-hidden className="h-6 w-6 text-primary" />
+        <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-[1.375rem] bg-primary/12">
+          <Icon aria-hidden className="h-7 w-7 text-primary" />
         </span>
       )}
-      <p className="text-lg font-semibold tracking-tight">{title}</p>
+      <p className="text-xl font-bold tracking-tight">{title}</p>
       {description && (
-        <p className="mt-1 max-w-prose text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-[34ch] text-[0.9375rem] text-muted-foreground">{description}</p>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }

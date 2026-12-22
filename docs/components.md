@@ -38,18 +38,23 @@ Estilo shadcn: sin estado propio, sin lógica de negocio.
 
 | Componente | Props | Para qué |
 |---|---|---|
-| `AppShell` | `brand`, `nav?`, `actions?`, `children`, `className?` | Header sticky + contenedor principal. Layout base de todas las apps. Los links entre secciones van en `nav`, no en `actions`: en el teléfono bajan a una fila propia que scrollea sola, y el tema y los demás botones quedan siempre arriba a la derecha. Con todo junto en una fila, cuatro links y la marca se salen de un iPhone y la página entera scrollea de costado. |
+| `AppShell` | `brand`, `nav?`, `link?`, `pathname?`, `actions?`, `children`, `className?` | El marco de todas las apps. `nav` es una lista de `{ to, label, icon, match? }`: un dock flotante en el teléfono, un riel de íconos desde 768px y una barra lateral desde 1120px, con una píldora que se desliza hasta la sección activa. `match` son las otras rutas de esa sección, como sus fichas. `link` es el `Link` del router —el kit no trae uno— y `pathname` decide cuál está activa y a qué altura vuelve cada pantalla. |
+| `Cover` | `label?`, `value?`, `detail?`, `aside?`, `art?`, `title?`, `compact?`, `children?` | **La portada: así abre cada pantalla.** El color pleno de la app con el número por el que uno entró (`value`, ya formateado) y un dibujo hecho con los datos propios (`art`). Se escribe donde sea y se dibuja arriba de la hoja. `aside` son cifras secundarias, con `CoverStat`; `title`, para una pantalla sin número propio, da una portada más baja; `children` reemplaza el texto cuando la portada **es** un control. Al scrollear, `compact` (por defecto `value`) queda en la barra. |
+| `CoverStat` | `label`, `value`, `hint?` | Una cifra secundaria dentro de `aside`. |
+| `Figure` | `children`, `like?` | El número grande. El símbolo y los centavos van más chicos, el tamaño baja con el largo, y cada dígito rueda a su valor nuevo **cuando cambia**, nunca al cargar. `like` iguala el tamaño con otra cifra que va al lado. |
+| `ArtColumns` `ArtBarcode` `ArtDots` `ArtProfile` `ArtTracks` `ArtRings` `ArtImage` | los datos | Los dibujos de `Cover`. Se arman con datos reales de la pantalla y son decorativos para un lector: lo que muestran también está escrito. Se dibujan una vez por sesión. |
+| `PrimaryAction` | `children` | La acción principal de la pantalla: en el teléfono va al lado del dock, arriba queda donde se escribió. Un solo `Button`, con ícono y el texto en un `<span>`. |
 | `AppBrand` | `icon`, `title`, `className?` | Icono + nombre con el tipografiado del sistema. Se pasa como `brand` de `AppShell`, opcionalmente envuelto en un link. |
 | `ThemeToggle` | `label?` | Botón sol/luna. Usa `useTheme` internamente. |
 | `AutosaveIndicator` | `status`, `savingLabel?`, `savedLabel?`, `errorLabel?` | Feedback silencioso del autoguardado ("Guardando… / Guardado"). A propósito no usa toasts: guardar es constante y un toast por campo sería ruido. |
 | `SearchInput` | `value`, `onChange`, `placeholder?`, `clearable?`, `clearLabel?`, `autoFocus?` | Input con lupa y X para vaciar. `autoFocus` para el buscador de un diálogo, que se abre justamente para escribir. **No trae ancho ni `flex-1`**: para que ocupe el resto de una fila, `className="flex-1"`. |
 | `DateInput` | `placeholder?`, `inputClassName?`, `clearable?`, `clearLabel?` + props de `Input` | **El campo de fecha del kit: es el único, para fechas opcionales y obligatorias.** Se ve **vacío**: iOS no dibuja nada en un `input[type=date]` sin valor —ni el `dd/mm/aaaa` de Chrome, ni el `placeholder`, que el HTML ignora acá—, así que el texto lo pone el kit encima del campo y se va al enfocarlo. **Lo dibuja siempre**, con o sin `placeholder`: sin él va `dd/mm/aaaa`, que además deja el formato en español donde el nativo lo saca del idioma del navegador. Pasá `placeholder` cuando el campo no traiga un `<Label>` pegado y haya que decir *cuál* es ("Desde", "Sin fecha") — solo el explícito se usa como `aria-label`. Se **vacía** con una X, prendida por defecto como en `SearchInput` y visible solo cuando hay fecha; la del navegador no alcanza (en Android no existe y donde existe es un blanco de toque de doce píxeles). Vaciar dispara el `onChange` que la app ya tiene, así que no hace falta un handler aparte. `className` va al contenedor. Para una fecha **obligatoria**, `clearable={false}`. |
 | `EmptyState` | `icon?`, `title`, `description?`, `action?` | Caja punteada para listas vacías o búsquedas sin resultados. |
-| `PageHeader` | `back?`, `title?`, `status?`, `actions?` | El encabezado de una pantalla de detalle. `back` lo trae la app (el kit no conoce el router); `status` es lo que le está pasando a la página —el indicador de autoguardado, el estado de un ticket— y va pegado al título porque no se toca; `actions` van contra el borde derecho. **Envuelve**: los botones del kit son `whitespace-nowrap`, así que una fila de cuatro no se achica sino que se sale de la pantalla, y eso una vez dejó el borrar de un ticket fuera del teléfono. |
+| `PageHeader` | `back?`, `title?`, `status?`, `actions?`, `children?`, `art?` | El encabezado de una ficha: el mismo campo de color que `Cover`, con un nombre en vez de un número. `back` lo trae la app; `status` es lo que le está pasando a la página (el autoguardado, un estado) y no se toca; `children` son datos de la cosa, debajo del título. En el teléfono `back` y `actions` ocupan la barra y el dock se va, así que las acciones van como botones de ícono. |
 | `SkeletonList` | `count?`, `className?` | Las filas fantasma de una lista que carga. `className` le da el alto de la fila real, para que no salte nada cuando lleguen los datos. Reemplaza al spinner centrado, que colapsa el alto y hace saltar la página entera al llegar los datos. |
 | `FilterToolbar` | `search?`, `action?`, `children?`, `panel?`, `activeCount?`, `onClear?`, `results?`, `defaultOpen?`, `filtersLabel?`, `clearLabel?` | **La barra de buscar y filtrar de todas las apps.** Tres filas fijas: buscador y acción, los chips, y abajo "Filtros" con el conteo a la derecha. El `panel` es una **grilla de dos columnas** (una en el teléfono): cada hijo es una celda, y el que tenga que ocupar el ancho entero lo pide con `className="sm:col-span-2"`. Fijas a propósito — con todo en un solo `flex-wrap` lo que caía en cada línea dependía de cuántos chips tuviera cada app, y dos pantallas con la misma barra se leían distinto. El reparto es por frecuencia y no por tipo de control: en `children` lo de todos los días (chips, un `Select` corto), en `panel` lo de vez en cuando. Un filtro escondido igual se anuncia — `activeCount` es el badge del botón "Filtros"—, así que el panel cerrado nunca esconde por qué la lista está corta. `results` va a la derecha y sale del total de la consulta, no de lo que descargó el scroll. |
 | `Field` | `label`, `htmlFor?`, `children`, `className?` | Un control con su título encima: la unidad de todo formulario y de todo panel de filtros. Estaba escrito veintidós veces a mano. El título va en `block` (un `<label>` es inline y se sentaba al lado de un hijo inline) y el campo lleva `min-w-0` para poder angostarse como celda de una grilla. `className="sm:col-span-2"` para el que ocupe las dos columnas del panel. Reemplaza a `FilterField`. |
-| `FormActions` | `children`, `className?` | El pie de un editor: pegado abajo en el teléfono, una fila más de `sm` para arriba. El sangrado negativo es exactamente el padding del `container`, que es una decisión del preset y no de la app — escrito a mano en dos apps, una lo puso en `-mx-6` contra un `px-4` y la página se iba 16px de costado en un iPhone. |
+| `FormActions` | `children`, `className?` | El pie de un editor: pegado abajo en el teléfono, una fila más de `sm` para arriba. Trae su propio espacio: el editor no necesita relleno abajo. |
 | `SelectionBar` | `count`, `label`, `total?`, `children?`, `onClear`, `clearLabel?` | La barra flotante de lo tildado en una lista: cuántas filas, cuánto suman, las acciones (`children`) y una X para soltarlas. Con `count` en 0 no renderiza nada. `label` y `total` llegan ya escritos: el kit no sabe de plurales ni de plata. **Trae su propio espaciador**, del alto de la barra, para que no tape la última fila — una de las dos apps que la tenían escrita a mano se lo había olvidado. |
 | `FilterChip` | `selected`, `onClick`, `icon?`, `children`, `title?` | Filtro independiente de sí o no, para conjuntos donde varias respuestas conviven (categorías, etiquetas). |
 | `FilterChipGroup<T>` | `label`, `options`, `value`, `onChange` | Una pregunta con respuestas excluyentes, en una cápsula: el fondo es lo que las agrupa. Si no entra en el ancho, la cápsula scrollea adentro suyo — cuatro respuestas de nombre largo se salen de un teléfono y la última quedaría cortada contra el borde, inalcanzable. Se apaga tocando la prendida, y por eso no es `ToggleGroup` — aquel obliga a tener siempre una elegida, que para un filtro es agregarle un "Todos" a cada grupo. Entre cápsulas los filtros se acumulan. |
@@ -63,7 +68,7 @@ Estilo shadcn: sin estado propio, sin lógica de negocio.
 | `FilePreview` | `url`, `filename`, `contentType?`, `size?`, `compact?`, `downloadLabel?` | Previsualiza según el tipo: imagen con lightbox, PDF embebido, audio, video, o tarjeta de descarga. Con `compact`, miniatura o chip. |
 | `LinkPreview` | `url`, `title?`, `compact?`, `openLabel?`, `className?` | El hermano de `FilePreview` para lo que no se sube sino que se enlaza: si la URL es de YouTube embebe el reproductor, y si no muestra un botón para abrirla en otra pestaña. Con `compact`, un chip en línea. |
 | `SectionHeading` | `icon?`, `children`, `actions?` | Título de sección dentro de una página. |
-| `MonthHeading` | `children` | Encabezado de un grupo por mes, con línea divisoria. |
+| `MonthHeading` | `children`, `aside?` | Encabezado de un grupo por mes; queda pegado arriba mientras se recorre el mes. |
 | `InfiniteScrollTrigger` | `onLoadMore`, `enabled?`, `loading?` | Centinela para scroll infinito. Se renderiza al final de la lista. |
 
 ## Hooks
@@ -71,6 +76,8 @@ Estilo shadcn: sin estado propio, sin lógica de negocio.
 | Hook | Devuelve | Notas |
 |---|---|---|
 | `useTheme()` | `{ theme, setTheme, toggle }` | Persiste en `localStorage` (`pieve-theme`), con la preferencia del sistema como default. Aplica la clase `dark` en `<html>`. |
+| `useAutoList()` | un `ref` | Va en el contenedor de una lista: las filas entran, salen y se corren solas. No usarlo en una lista con arrastre ni en una que se filtra. |
+| `useMediaQuery(query)` | `boolean` | Con `PHONE`, el corte del kit entre teléfono y lo demás. |
 | `useDebounce(value, delay?)` | el valor demorado | Default 300 ms. |
 | `useClickOutside(ref, handler, enabled?)` | — | Para cerrar dropdowns hechos a mano. |
 | `useAutosave(save)` | `{ status, save, flush }` | Autoguardado **serializado**: nunca hay dos guardados en vuelo, y si llega uno mientras otro corre se encola exactamente uno más. `flush()` espera lo pendiente antes de navegar. Ver abajo. |
@@ -79,6 +86,7 @@ Estilo shadcn: sin estado propio, sin lógica de negocio.
 
 | Función | Qué hace |
 |---|---|
+| `withViewTransition(update, arrival?)` | Hace un cambio como una sola imagen en movimiento: lo que comparte `view-transition-name` a los dos lados viaja de un lugar al otro. `arrival` es el selector de lo que hay que esperar del otro lado. Sin soporte, o con movimiento reducido, el cambio pasa y listo. |
 | `cn(...classes)` | Une clases de Tailwind resolviendo conflictos (la última gana). |
 | `parseLocalDate(iso)` | Parsea `"YYYY-MM-DD"` como fecha **local**, evitando el corrimiento de un día que produce `new Date(iso)`. |
 | `formatDate(iso)` | `10 de marzo de 2026` |
@@ -119,7 +127,7 @@ const http = createHttpClient("", { trace: true });
 const visits = await http.get<Visit[]>("/api/visits", { q: "control" });
 ```
 
-`baseUrl` vacío —el default, y lo que usan las seis apps— significa mismo
+`baseUrl` vacío —el default, y lo que usan todas las apps— significa mismo
 origen: nginx hace de reverse-proxy de `/api/` al backend, así que la app
 funciona desde cualquier host o IP sin URLs hardcodeadas en el build.
 

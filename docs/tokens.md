@@ -6,38 +6,53 @@ look de todas las apps es cambiar estos valores.
 
 ## Formato
 
-Tripletas HSL sin `hsl()`:
+Tripletas OKLCH sin `oklch()`:
 
 ```css
-:root { --primary: 199 89% 48%; }
-.dark { --primary: 199 89% 52%; }
+:root { --success: 0.47 0.125 152; }
+.dark { --success: 0.78 0.15 152; }
 ```
 
-Así Tailwind puede componer opacidad — `bg-primary/10` se expande a
-`hsl(var(--primary) / 0.1)`. Con un color ya cerrado eso no sería posible.
+Así Tailwind puede componer opacidad — `bg-success/10` se expande a
+`oklch(var(--success) / 0.1)`. OKLCH y no HSL porque su luminosidad es la que ve
+el ojo: ocho apps de ocho colores con la misma L pesan igual en pantalla.
 
 El tema oscuro se activa con la clase `dark` en `<html>`, que es lo que maneja
 `useTheme` y lo que lee `darkMode: "class"` del preset.
 
+## Un color por app
+
+`<html data-app="invoices">` elige el color, que es el del ícono de la app. Cada
+bloque `[data-app]` de `styles.css` define cuatro valores: `--app-h` (el tono que
+tiñe apenas los neutros), `--field`, `--field-ink` y `--primary`; el tema oscuro
+tiene los suyos. Sin `data-app` queda un gris azulado.
+
+En claro el campo lleva texto blanco con contraste AA. En oscuro baja a un
+esmalte profundo: un color saturado de noche encandila.
+
+Todo lo que se apoya sobre la portada va dentro de `.on-field`, que **redefine
+los tokens**: por eso un `Button` del kit funciona ahí arriba sin una variante.
+
 ## Colores
 
-Cada par es fondo + color de texto que va encima.
-
-| Token | Clases de Tailwind | Claro | Oscuro | Para qué |
+| Token | Clases | Claro | Oscuro | Para qué |
 |---|---|---|---|---|
-| `--background` / `--foreground` | `bg-background` `text-foreground` | `0 0% 100%` | `222 24% 9%` | Fondo y texto de la página. |
-| `--card` / `--card-foreground` | `bg-card` `text-card-foreground` | `0 0% 100%` | `222 22% 12%` | Superficie de tarjetas. |
-| `--popover` / `--popover-foreground` | `bg-popover` `text-popover-foreground` | `0 0% 100%` | `222 22% 12%` | Dropdowns, listas de autocomplete. |
-| `--primary` / `--primary-foreground` | `bg-primary` `text-primary` | `199 89% 48%` | `199 89% 52%` | Acción principal, links, acentos. |
-| `--secondary` / `--secondary-foreground` | `bg-secondary` | `220 14% 96%` | `217 19% 18%` | Acción secundaria, chips neutros. |
-| `--muted` / `--muted-foreground` | `bg-muted` `text-muted-foreground` | `220 14% 96%` | `217 19% 16%` | Fondos apagados y texto de apoyo. |
-| `--accent` / `--accent-foreground` | `bg-accent` | `220 14% 94%` | `217 19% 20%` | Hover de items interactivos. |
-| `--destructive` / `--destructive-foreground` | `bg-destructive` `text-destructive` | `0 74% 42%` | `0 84% 65%` | Borrar, errores. |
-| `--success` / `--success-foreground` | `bg-success` `text-success` | `142 76% 30%` | `142 62% 55%` | Estado OK (p. ej. "Pagado"). |
-| `--warning` / `--warning-foreground` | `bg-warning` `text-warning` | `38 92% 44%` | `38 88% 55%` | Estado pendiente. |
-| `--border` | `border-border`, y el default de todo borde | `220 13% 91%` | `217 19% 20%` | Bordes y separadores. |
-| `--input` | `border-input` | `220 13% 88%` | `217 19% 24%` | Borde de campos de formulario. |
-| `--ring` | `ring-ring` | `199 89% 48%` | `199 89% 52%` | Anillo de foco. |
+| `--background` | `bg-background` | `0.993 0.002 var(--app-h)` | `0.168 0.005 75` | Fondo de la página. |
+| `--foreground` | `text-foreground` | `0.205 0.014 255` | `0.945 0.005 85` | Texto. |
+| `--card` | `bg-card` | `0.965 0.007 var(--app-h)` | `0.212 0.007 75` | Superficie apenas teñida: un bloque de ajustes, una ficha. |
+| `--popover` | `bg-popover` | `1 0 0` | `0.25 0.008 75` | Lo que flota: menús, diálogos, hojas. |
+| `--primary` | `bg-primary` `text-primary` | `0.45 0.05 250` | por app | Acción principal y acentos. **Uno por app.** |
+| `--secondary` | `bg-secondary` | `0.945 0.009 var(--app-h)` | `0.262 0.008 75` | Acción secundaria. |
+| `--muted` | `bg-muted` | `0.945 0.008 var(--app-h)` | `0.25 0.008 75` | Fondos apagados. |
+| `--muted-foreground` | `text-muted-foreground` | `0.495 0.013 255` | `0.72 0.01 80` | Texto de apoyo. |
+| `--accent` | `bg-accent` | `0.935 0.012 var(--app-h)` | `0.285 0.01 75` | Hover de lo interactivo. |
+| `--destructive` | `bg-destructive` `text-destructive` | `0.52 0.2 26` | `0.73 0.16 24` | Borrar, errores. |
+| `--success` | `bg-success` `text-success` | `0.47 0.125 152` | `0.78 0.15 152` | Estado OK. |
+| `--warning` | `bg-warning` `text-warning` | `0.51 0.115 62` | `0.82 0.14 78` | Estado pendiente. |
+| `--border` | `border-border` | `0.905 0.007 var(--app-h)` | `0.29 0.008 75` | Líneas y separadores; es el default de todo borde. |
+| `--input` | `border-input` | `0.82 0.01 var(--app-h)` | `0.38 0.01 75` | Borde de los campos. |
+| `--field` | `bg-field` | `0.42 0.03 250` | por app | El color pleno de la portada. **Uno por app.** |
+| `--field-ink` | `bg-field-ink` | `0.88 0.04 250` | por app | El pigmento claro con que se dibuja sobre ella. |
 
 `--border` además es el `borderColor.DEFAULT` del preset, así que el preflight de
 Tailwind ya pinta **todo** borde con el token y no hace falta declararlo.
@@ -53,14 +68,14 @@ un hex.
 
 | Ranura | Tono | Claro | Oscuro |
 |---|---|---|---|
-| `--chart-1` | azul | `#2a78d6` | `#3987e5` |
-| `--chart-2` | naranja | `#eb6834` | `#d95926` |
-| `--chart-3` | aqua | `#1baf7a` | `#199e70` |
-| `--chart-4` | amarillo | `#eda100` | `#c98500` |
-| `--chart-5` | magenta | `#e87ba4` | `#d55181` |
-| `--chart-6` | verde | `#008300` | `#008300` |
-| `--chart-7` | violeta | `#4a3aa7` | `#9085e9` |
-| `--chart-8` | rojo | `#e34948` | `#e66767` |
+| `--chart-1` | azul | `0.575 0.152 256` | `0.67 0.14 254` |
+| `--chart-2` | naranja | `0.68 0.17 44` | `0.7 0.155 46` |
+| `--chart-3` | aqua | `0.63 0.125 165` | `0.69 0.125 166` |
+| `--chart-4` | amarillo | `0.76 0.155 78` | `0.78 0.145 80` |
+| `--chart-5` | magenta | `0.72 0.135 354` | `0.72 0.14 354` |
+| `--chart-6` | verde | `0.5 0.15 143` | `0.62 0.15 143` |
+| `--chart-7` | violeta | `0.46 0.16 286` | `0.7 0.13 290` |
+| `--chart-8` | rojo | `0.63 0.19 25` | `0.69 0.165 24` |
 
 Tres reglas, y las tres son de fondo:
 
@@ -71,31 +86,32 @@ Tres reglas, y las tres son de fondo:
 - **En claro, aqua, amarillo y magenta quedan abajo de 3:1 contra el blanco.**
   Eso obliga a una vía de lectura que no sea el color: etiquetas visibles al
   lado de cada marca, o una tabla. En oscuro los ocho pasan 3:1.
-- **Los valores no se eligen a ojo.** Pasan las seis verificaciones —banda de
-  luminosidad, piso de croma, separación protan/deutan ΔE≥8 en OKLab, piso de
-  visión normal ΔE≥15 y contraste—; el peor par adyacente da ΔE 9.1 en claro y
-  8.4 en oscuro. Tocar un valor es rehacer esa medición, no probar un tono.
+- **Los valores no se eligen a ojo.** Tocar uno es volver a medir la separación
+  entre vecinos para protanopia y deuteranopia, y el contraste contra el fondo.
 
-## Radios
+## Radios, profundidad y movimiento
 
 | Token | Clases | Valor |
 |---|---|---|
-| `--radius` | `rounded-lg` | `0.75rem` |
-| — | `rounded-md` | `calc(var(--radius) - 2px)` |
-| — | `rounded-sm` | `calc(var(--radius) - 4px)` |
+| `--radius` | `rounded-lg` | `0.875rem` |
+| — | `rounded-md` / `rounded-sm` | 3px / 7px menos |
+| — | `rounded-xl` / `rounded-2xl` | `1.25rem` / `1.625rem` |
+| `--lift` | `shadow-lift` | La única sombra, y solo para lo que flota. |
+| `--ease-out` `--ease-in` `--ease-spring` | — | Las curvas de todas las animaciones. |
 
-Cambiando solo `--radius` se ajusta la redondez de todo el sistema.
+Un mosaico de 40px va con `rounded-lg`: con `rounded-xl` se ve redondo.
 
-## Tipografía y layout
+El movimiento responde a algo que pasó —un número que cambió, una fila que se
+fue, un tilde— y nunca decora la espera. Con `prefers-reduced-motion` no hay
+desplazamientos.
 
-| Qué | Valor |
-|---|---|
-| `font-sans` | `Inter, system-ui, sans-serif` |
-| `container` | Centrado, padding `1rem` y `1.5rem` de `sm` para arriba, ancho máximo `1100px` en `2xl`. |
-| `body` | `font-feature-settings: "cv11", "ss01"` y antialiasing. |
+## Tipografía
 
-Las apps cargan Inter desde Google Fonts en su `index.html`. Si no está
-disponible, cae a la fuente del sistema.
+`Portada Sans` viaja en el kit (`dist/fonts/`, un solo archivo variable de 98 KB):
+ninguna app carga fuentes de afuera. Es un derivado de Mona Sans bajo licencia
+OFL, que reserva el nombre original; lo único distinto es que las cifras
+tabulares usan el cero limpio en vez del cruzado. La licencia está al lado del
+archivo, en `src/fonts/OFL.txt`.
 
 ## Clases utilitarias del kit
 
@@ -104,8 +120,14 @@ Definidas en `styles.css`, fuera de Tailwind:
 | Clase | Para qué |
 |---|---|
 | `.markdown` | Estilos del contenido renderizado por `<Markdown />`: párrafos, listas, código, tablas, citas. |
+| `.record-list` | Una lista de filas sobre el fondo, separadas por líneas finas. Una `Card` adentro pierde su superficie. |
+| `.split` | Desde 1120px, el `FilterToolbar` que tenga adentro pasa a una columna fija a la derecha; abajo de eso, todo apilado. |
+| `.ui-reveal` | Abre y cierra con animación según `data-open`; adentro va **un** elemento. |
+| `.ui-tick` | Un `Check` que se dibuja al pasar `data-on` a verdadero. |
+| `.ui-pop` `.ui-rise` | Entradas cortas para algo que acaba de aparecer. |
+| `.press` | Se hunde apenas al tocarlo. |
 | `.no-spinner` | Oculta las flechitas de un `<input type="number">`. |
-| `.no-scrollbar` | Scroller sin barra visible, para una fila que en el teléfono se desplaza con el dedo (la nav del `AppShell`). |
+| `.no-scrollbar` | Scroller sin barra visible, para una fila que en el teléfono se desplaza con el dedo. |
 | `.field-placeholder` | El texto que `DateInput` dibuja sobre un campo vacío. Solo existe para que suba a 16px en el teléfono junto con los campos. |
 | `.keep-font-size` | Deja a un campo con **su** tipografía en el teléfono, fuera del piso de 16px de abajo. Para el campo que *es* el contenido —el monto gigante de una pantalla de alta—, que si no se dibuja más chico en el teléfono que en el escritorio. Solo si ese tamaño ya es de 16px para arriba: abajo de eso vuelve el zoom de iOS. |
 

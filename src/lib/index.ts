@@ -32,3 +32,4 @@ export {
   filenameFromDisposition,
   genId,
 } from "./browser";
+export { withViewTransition } from "./transition";

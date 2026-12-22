@@ -143,7 +143,7 @@ async function navigate(page, url) {
     `new Promise((resolve) => {
       const start = Date.now();
       const tick = () =>
-        !document.querySelector(".animate-pulse") || Date.now() - start > 6000
+        !document.querySelector(".ui-skeleton, .animate-pulse") || Date.now() - start > 6000
           ? setTimeout(resolve, 300)
           : setTimeout(tick, 100);
       tick();
