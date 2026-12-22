@@ -32,8 +32,9 @@ Every screen opens on a **cover**: a full field of the app's own colour
 screen's data. Below it, a calm sheet: rows on the canvas with hairlines, no
 boxes inside boxes. When adding or changing a screen:
 
-- The cover shows one figure. The art comes from real data, grows from the right
-  edge and never crosses the number; with an `aside` over it, it steps back.
+- The cover shows one figure. The art comes from real data and stays
+  inside the cover's margins, clear of every figure: a mark cut by the edge reads
+  as a mistake. Only a landscape or a photograph reaches the edges.
 - A surface (`bg-card`) is for a group of settings, not for each row. Only what
   floats has a shadow (`shadow-lift`).
 - Motion answers something that happened: a value that changed, a row that left,

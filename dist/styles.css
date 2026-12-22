@@ -321,6 +321,14 @@ body {
   padding-bottom: calc(2.5rem + var(--safe-bottom));
 }
 
+/* What is selected floats over the end of the page: the room it needs goes there,
+ * and never above the rows someone is tapping. */
+@media (min-width: 768px) {
+  .app-sheet:has([data-selection]) {
+    padding-bottom: 8rem;
+  }
+}
+
 /* A pinned foot reaches the edge of the screen by itself. */
 .app-shell[data-phone="true"][data-detail="true"] .app-sheet:has([data-bottom-bar]) {
   padding-bottom: 0;
@@ -496,7 +504,7 @@ body:has([data-bottom-bar]) .app-dock {
 @media (min-width: 768px) {
   .app-shell {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 6rem minmax(0, 1fr);
   }
 
   .app-rail {
@@ -507,7 +515,7 @@ body:has([data-bottom-bar]) .app-dock {
     align-items: stretch;
     gap: 1.5rem;
     height: 100dvh;
-    padding: max(1.25rem, var(--safe-top)) 0.75rem 1.25rem;
+    padding: max(1.25rem, var(--safe-top)) 0.375rem 1.25rem;
   }
 
   .app-rail-nav {
@@ -715,13 +723,34 @@ body:has([data-bottom-bar]) .app-dock {
 .cover-art {
   position: absolute;
   z-index: 0;
-  inset: 0 0 0 auto;
-  width: 46%;
+  /* Inside the same margins as the text: a drawing cut by the edge reads as a
+   * mistake. */
+  inset: 0.25rem 1.25rem 1.625rem auto;
+  width: 36%;
   pointer-events: none;
 }
 
-/* With more figures over it, the drawing steps back. */
+.cover-art:has(> :is(.art-image, .art-profile)) {
+  inset: 0 0 0 auto;
+  width: 60%;
+}
+
+/* With more figures in the cover, the drawing keeps to the number's row. */
+.cover:has(> .cover-aside) > .cover-text {
+  grid-area: 1 / 1;
+}
+
 .cover:has(> .cover-aside) > .cover-art {
+  position: relative;
+  grid-area: 1 / 1;
+  justify-self: end;
+  inset: auto;
+}
+
+/* A landscape stays behind everything, so it steps back instead. */
+.cover:has(> .cover-aside) > .cover-art:has(> .art-profile) {
+  position: absolute;
+  inset: 0 0 0 auto;
   opacity: 0.4;
 }
 
@@ -772,12 +801,31 @@ body:has([data-bottom-bar]) .app-dock {
     max-width: 100%;
   }
 
-  .cover:has(> .cover-aside) > .cover-art {
-    opacity: 0.28;
+  /* A drawing between both takes the free space instead of the text. */
+  .cover:has(> .cover-aside):has(> .cover-art > :not(.art-profile)) > .cover-text {
+    flex-grow: 0;
+  }
+
+  .cover:has(> .cover-aside) > .cover-aside {
+    order: 2;
   }
 
   .cover-art {
-    width: 48%;
+    inset: 1.75rem 2rem;
+    left: auto;
+    width: 42%;
+  }
+
+  .cover:has(> .cover-aside) > .cover-art {
+    flex: 1 1 10rem;
+    order: 1;
+    align-self: stretch;
+    width: auto;
+  }
+
+  .cover:has(> .cover-aside) > .cover-art:has(> .art-profile) {
+    width: 60%;
+    opacity: 0.28;
   }
 
   .cover-title {
@@ -856,22 +904,14 @@ body:has([data-bottom-bar]) .app-dock {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 4px;
-  inset: 12% 0 0 8%;
-}
-
-/* On a phone a long number can reach the first columns: they come in faded. */
-@media (max-width: 767px) {
-  .art-columns {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
-    mask-image: linear-gradient(90deg, transparent, #000 40%);
-  }
+  /* A share of the width, so sixty days fit where twelve months do. */
+  gap: min(5px, 1.2%);
 }
 
 .art-columns > span {
   display: flex;
-  min-width: 3px;
-  max-width: 2.25rem;
+  min-width: 0;
+  max-width: 1.75rem;
   flex: 1;
   flex-direction: column;
   justify-content: flex-end;
@@ -881,78 +921,72 @@ body:has([data-bottom-bar]) .app-dock {
 
 .art-columns i {
   display: block;
-  min-height: 3px;
-  border-radius: 3px;
+  min-height: 4px;
+  border-radius: 4px;
   background: currentColor;
 }
 
 .art-barcode {
   display: flex;
   align-items: stretch;
+  justify-content: flex-end;
   gap: 3px;
-  inset: 0 0 0 12%;
-  transform: skewX(-9deg) translateX(6%);
 }
 
 .art-barcode > i {
   min-width: 2px;
+  border-radius: 2px;
   background: currentColor;
-  transform-origin: top;
+  transform-origin: bottom;
 }
 
 .art-dots > i {
   position: absolute;
   border-radius: 50%;
   background: currentColor;
-  translate: -50% -50%;
-}
-
-.art-profile {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
-  mask-image: linear-gradient(90deg, transparent, #000 45%);
-}
-
-.art-profile > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .art-tracks {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-evenly;
   gap: 10px;
-  inset: 0 0 0 10%;
 }
 
 .art-tracks > span {
   display: flex;
-  height: 26%;
+  height: 1.75rem;
+  justify-content: flex-end;
   gap: 4px;
   transform-origin: right;
-  justify-content: flex-end;
 }
 
+/* Never narrower than a dot: a small amount is still an amount. */
 .art-tracks i {
-  border-radius: 99px 0 0 99px;
+  min-width: 0.75rem;
+  border-radius: 6px;
   background: currentColor;
 }
 
+.art-tracks i:first-child { border-radius: 99px 6px 6px 99px; }
+.art-tracks i:last-child { border-radius: 6px 99px 99px 6px; }
+.art-tracks i:only-child { min-width: 1.75rem; border-radius: 99px; }
+
 .art-rings {
+  --ring: 26px;
   display: flex;
   flex-wrap: wrap-reverse;
   align-content: flex-start;
   justify-content: flex-end;
-  gap: 9px;
-  inset: auto 1.25rem 1.5rem 0;
+  gap: calc(var(--ring) / 3);
 }
 
+.art-rings[data-many="true"] { --ring: 17px; }
+
 .art-rings > i {
-  width: 26px;
-  height: 26px;
-  border: 3px solid currentColor;
+  width: var(--ring);
+  height: var(--ring);
+  border: calc(var(--ring) / 8) solid currentColor;
   border-radius: 50%;
 }
 
@@ -960,10 +994,26 @@ body:has([data-bottom-bar]) .app-dock {
   background: currentColor;
 }
 
-.art-image {
-  overflow: hidden;
+/* A landscape and a photograph are the ground of the cover, not marks on it:
+ * they reach its edges and dissolve before anything could look cut. */
+.art-profile {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
   mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.art-profile > svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 78%;
+}
+
+.art-image {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(transparent, #000 45%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(transparent, #000 45%);
+  mask-composite: intersect;
 }
 
 .art-image > img {
@@ -976,8 +1026,16 @@ body:has([data-bottom-bar]) .app-dock {
 }
 
 @media (min-width: 768px) {
-  .art-rings > i { width: 34px; height: 34px; border-width: 4px; }
-  .art-columns { gap: 6px; }
+  .art-rings { --ring: 34px; }
+  .art-rings[data-many="true"] { --ring: 24px; }
+  .art-tracks > span { height: 2.25rem; }
+  .art-tracks i:only-child { min-width: 2.25rem; }
+
+  /* Here the cover has a top edge of its own. */
+  .art-image {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+    mask-image: linear-gradient(90deg, transparent, #000 55%);
+  }
 }
 
 /* Drawn once per session, when the app opens. */
@@ -992,7 +1050,7 @@ body:has([data-bottom-bar]) .app-dock {
 @keyframes art-grow-y { from { transform: scaleY(0); } }
 @keyframes art-grow-x { from { transform: scaleX(0); } }
 @keyframes art-pop { from { opacity: 0; scale: 0.2; } }
-@keyframes art-wipe { from { opacity: 0; translate: 8% 0; } }
+@keyframes art-wipe { from { opacity: 0; } }
 
 /* --- Lists: rows on the page, never a box around them --------------------- */
 
@@ -1026,17 +1084,38 @@ body:has([data-bottom-bar]) .app-dock {
   }
 }
 
+/* Short rows in two columns where there is room for both. */
+@media (min-width: 1120px) {
+  .record-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+
+  .record-columns > :nth-child(2)::before {
+    display: none;
+  }
+}
+
 /* --- Search and filters, and the page that puts them at the side ---------- */
 
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.875rem;
+  --between: 0.875rem;
 }
 
-/* Closed, it leaves no gap behind. */
+.filters > * + * {
+  margin-top: var(--between);
+}
+
+/* Closed, it leaves no gap behind: a margin can go, a grid gap cannot. */
+.filters > .filters-panel {
+  transition: margin-top 0.34s var(--ease-out), grid-template-rows 0.34s var(--ease-out), opacity 0.2s;
+}
+
 .filters > .filters-panel[data-open="false"] {
-  margin-top: -0.875rem;
+  margin-top: 0;
 }
 
 .filters-search {
@@ -1073,7 +1152,7 @@ body:has([data-bottom-bar]) .app-dock {
     top: 1.5rem;
     grid-column: 2;
     grid-row: 1 / span 20;
-    gap: 1.25rem;
+    --between: 1.25rem;
   }
 
   .split > .filters .filters-search {
@@ -1087,8 +1166,8 @@ body:has([data-bottom-bar]) .app-dock {
   .split > .filters .filters-action > * { width: 100%; }
   .split > .filters .chip-group { flex-wrap: wrap; }
 
-  .split > .filters .filters-panel {
-    margin-top: 0;
+  .split > .filters > .filters-panel[data-open] {
+    margin-top: var(--between);
     grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;

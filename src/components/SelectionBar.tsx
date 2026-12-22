@@ -21,7 +21,7 @@ export interface SelectionBarProps {
 /**
  * What is selected: how many rows, what they add up to and what can be done with
  * them. It takes the dock's place at the bottom edge while it is there, and
- * leaves room so it never covers the last row.
+ * the shell leaves room at the end of the page so it never covers the last row.
  */
 export function SelectionBar({
   count,
@@ -35,10 +35,9 @@ export function SelectionBar({
   if (count === 0) return null;
 
   return (
-    <>
-      <div aria-hidden className="h-20" />
       <div
         data-bottom-bar
+        data-selection
         className="ui-bar-in pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4"
       >
         <div
@@ -71,6 +70,5 @@ export function SelectionBar({
           </Button>
         </div>
       </div>
-    </>
   );
 }

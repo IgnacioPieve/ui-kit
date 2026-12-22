@@ -58,8 +58,7 @@ export function ArtBarcode({ weights }: { weights: number[] }) {
           key={i}
           style={{
             flexGrow: 1 + share(weight, max) * 7,
-            marginRight: i % 3 === 1 ? 5 : 0,
-            opacity: 0.22 + share(weight, max) * 0.55,
+            opacity: 0.4 + share(weight, max) * 0.45,
             ...order(i),
           }}
         />
@@ -84,10 +83,11 @@ export function ArtDots({ points }: ArtDotsProps) {
           <i
             key={i}
             style={{
-              left: `${6 + at * 88}%`,
+              // Counted on what is left after the dot, so none crosses the edge.
+              left: `calc((100% - ${size}px) * ${at})`,
               // Scattered, but always the same way: neighbours in time must not
               // sit on each other, and a dot must not move between visits.
-              top: `${16 + ((i * 41) % 67)}%`,
+              top: `calc((100% - ${size}px) * ${((i * 41) % 100) / 100})`,
               width: size,
               height: size,
               opacity: 0.35 + at * 0.6,
@@ -103,7 +103,8 @@ export function ArtDots({ points }: ArtDotsProps) {
 /** A landscape: the running total, step by step. */
 export function ArtProfile({ values }: { values: number[] }) {
   const draw = useDrawOnce("profile");
-  if (values.length < 2) return null;
+  // Two points are a slope, not a landscape.
+  if (values.length < 3) return null;
   const min = Math.min(...values, 0);
   const span = Math.max(...values, 0) - min || 1;
   const path = (scale: number) => {
@@ -131,7 +132,7 @@ export function ArtProfile({ values }: { values: number[] }) {
   );
 }
 
-/** Two-part bars running off the right edge, one per item. */
+/** A two-part bar per item, against the right margin. */
 export function ArtTracks({ items }: { items: { solid: number; soft: number }[] }) {
   const draw = useDrawOnce("tracks");
   const max = Math.max(...items.map((d) => d.solid + d.soft), 0);
@@ -139,8 +140,8 @@ export function ArtTracks({ items }: { items: { solid: number; soft: number }[] 
     <div className={cn("art art-tracks", draw && "art-draw")}>
       {items.map((d, i) => (
         <span key={i} style={order(i)}>
-          <i style={{ width: `${share(d.soft, max) * 100}%`, opacity: 0.32 }} />
-          <i style={{ width: `${share(d.solid, max) * 100}%`, opacity: 0.85, borderRadius: 0 }} />
+          {d.soft > 0 && <i style={{ width: `${share(d.soft, max) * 100}%`, opacity: 0.32 }} />}
+          {d.solid > 0 && <i style={{ width: `${share(d.solid, max) * 100}%`, opacity: 0.85 }} />}
         </span>
       ))}
     </div>
@@ -152,7 +153,7 @@ export function ArtTracks({ items }: { items: { solid: number; soft: number }[] 
 export function ArtRings({ done, total, limit = 18 }: { done: number; total: number; limit?: number }) {
   const draw = useDrawOnce("rings");
   return (
-    <div className={cn("art art-rings", draw && "art-draw")}>
+    <div className={cn("art art-rings", draw && "art-draw")} data-many={Math.min(total, limit) > 8}>
       {Array.from({ length: Math.min(total, limit) }, (_, i) => (
         <i key={i} data-done={i < done} style={{ opacity: i < done ? 0.9 : 0.55, ...order(i) }} />
       ))}

@@ -300,7 +300,7 @@ declare function ArtDots({ points }: ArtDotsProps): React.JSX.Element;
 declare function ArtProfile({ values }: {
     values: number[];
 }): React.JSX.Element | null;
-/** Two-part bars running off the right edge, one per item. */
+/** A two-part bar per item, against the right margin. */
 declare function ArtTracks({ items }: {
     items: {
         solid: number;
@@ -498,7 +498,7 @@ interface SelectionBarProps {
 /**
  * What is selected: how many rows, what they add up to and what can be done with
  * them. It takes the dock's place at the bottom edge while it is there, and
- * leaves room so it never covers the last row.
+ * the shell leaves room at the end of the page so it never covers the last row.
  */
 declare function SelectionBar({ count, label, total, children, onClear, clearLabel, className, }: SelectionBarProps): React.JSX.Element | null;
 

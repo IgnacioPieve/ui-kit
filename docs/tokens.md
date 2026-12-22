@@ -121,6 +121,7 @@ Definidas en `styles.css`, fuera de Tailwind:
 |---|---|
 | `.markdown` | Estilos del contenido renderizado por `<Markdown />`: párrafos, listas, código, tablas, citas. |
 | `.record-list` | Una lista de filas sobre el fondo, separadas por líneas finas. Una `Card` adentro pierde su superficie. |
+| `.record-columns` | Sumada a `.record-list`, dos columnas desde 1120px. Para filas cortas cuyo orden no se edita. |
 | `.split` | Desde 1120px, el `FilterToolbar` que tenga adentro pasa a una columna fija a la derecha; abajo de eso, todo apilado. |
 | `.ui-reveal` | Abre y cierra con animación según `data-open`; adentro va **un** elemento. |
 | `.ui-tick` | Un `Check` que se dibuja al pasar `data-on` a verdadero. |

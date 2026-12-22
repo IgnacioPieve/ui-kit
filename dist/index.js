@@ -1083,8 +1083,7 @@ function ArtBarcode({ weights }) {
     {
       style: {
         flexGrow: 1 + share(weight, max) * 7,
-        marginRight: i % 3 === 1 ? 5 : 0,
-        opacity: 0.22 + share(weight, max) * 0.55,
+        opacity: 0.4 + share(weight, max) * 0.45,
         ...order(i)
       }
     },
@@ -1099,10 +1098,11 @@ function ArtDots({ points }) {
       "i",
       {
         style: {
-          left: `${6 + at * 88}%`,
+          // Counted on what is left after the dot, so none crosses the edge.
+          left: `calc((100% - ${size}px) * ${at})`,
           // Scattered, but always the same way: neighbours in time must not
           // sit on each other, and a dot must not move between visits.
-          top: `${16 + i * 41 % 67}%`,
+          top: `calc((100% - ${size}px) * ${i * 41 % 100 / 100})`,
           width: size,
           height: size,
           opacity: 0.35 + at * 0.6,
@@ -1115,7 +1115,7 @@ function ArtDots({ points }) {
 }
 function ArtProfile({ values }) {
   const draw = useDrawOnce("profile");
-  if (values.length < 2) return null;
+  if (values.length < 3) return null;
   const min = Math.min(...values, 0);
   const span = Math.max(...values, 0) - min || 1;
   const path = (scale) => {
@@ -1139,13 +1139,13 @@ function ArtTracks({ items }) {
   const draw = useDrawOnce("tracks");
   const max = Math.max(...items.map((d) => d.solid + d.soft), 0);
   return /* @__PURE__ */ jsx("div", { className: cn("art art-tracks", draw && "art-draw"), children: items.map((d, i) => /* @__PURE__ */ jsxs("span", { style: order(i), children: [
-    /* @__PURE__ */ jsx("i", { style: { width: `${share(d.soft, max) * 100}%`, opacity: 0.32 } }),
-    /* @__PURE__ */ jsx("i", { style: { width: `${share(d.solid, max) * 100}%`, opacity: 0.85, borderRadius: 0 } })
+    d.soft > 0 && /* @__PURE__ */ jsx("i", { style: { width: `${share(d.soft, max) * 100}%`, opacity: 0.32 } }),
+    d.solid > 0 && /* @__PURE__ */ jsx("i", { style: { width: `${share(d.solid, max) * 100}%`, opacity: 0.85 } })
   ] }, i)) });
 }
 function ArtRings({ done, total, limit = 18 }) {
   const draw = useDrawOnce("rings");
-  return /* @__PURE__ */ jsx("div", { className: cn("art art-rings", draw && "art-draw"), children: Array.from({ length: Math.min(total, limit) }, (_, i) => /* @__PURE__ */ jsx("i", { "data-done": i < done, style: { opacity: i < done ? 0.9 : 0.55, ...order(i) } }, i)) });
+  return /* @__PURE__ */ jsx("div", { className: cn("art art-rings", draw && "art-draw"), "data-many": Math.min(total, limit) > 8, children: Array.from({ length: Math.min(total, limit) }, (_, i) => /* @__PURE__ */ jsx("i", { "data-done": i < done, style: { opacity: i < done ? 0.9 : 0.55, ...order(i) } }, i)) });
 }
 function ArtImage({ src }) {
   const draw = useDrawOnce("image");
@@ -1419,45 +1419,43 @@ function SelectionBar({
   className
 }) {
   if (count === 0) return null;
-  return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx("div", { "aria-hidden": true, className: "h-20" }),
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        "data-bottom-bar": true,
-        className: "ui-bar-in pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4",
-        children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            role: "status",
-            className: cn(
-              "pointer-events-auto on-field flex max-w-full items-center gap-3 rounded-[1.5rem] bg-field p-2.5 pl-5 shadow-[0_16px_40px_-10px_oklch(var(--field)/0.7)]",
-              className
-            ),
-            children: [
-              /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col leading-tight", children: [
-                /* @__PURE__ */ jsx("span", { className: "truncate text-xs text-muted-foreground", children: label }),
-                total != null && /* @__PURE__ */ jsx("span", { className: "truncate text-lg font-bold tabular-nums tracking-tight", children: total })
-              ] }),
-              children,
-              /* @__PURE__ */ jsx(
-                Button,
-                {
-                  variant: "ghost",
-                  size: "icon-sm",
-                  onClick: onClear,
-                  "aria-label": clearLabel,
-                  title: clearLabel,
-                  className: "shrink-0",
-                  children: /* @__PURE__ */ jsx(X, {})
-                }
-              )
-            ]
-          }
-        )
-      }
-    )
-  ] });
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-bottom-bar": true,
+      "data-selection": true,
+      className: "ui-bar-in pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4",
+      children: /* @__PURE__ */ jsxs(
+        "div",
+        {
+          role: "status",
+          className: cn(
+            "pointer-events-auto on-field flex max-w-full items-center gap-3 rounded-[1.5rem] bg-field p-2.5 pl-5 shadow-[0_16px_40px_-10px_oklch(var(--field)/0.7)]",
+            className
+          ),
+          children: [
+            /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col leading-tight", children: [
+              /* @__PURE__ */ jsx("span", { className: "truncate text-xs text-muted-foreground", children: label }),
+              total != null && /* @__PURE__ */ jsx("span", { className: "truncate text-lg font-bold tabular-nums tracking-tight", children: total })
+            ] }),
+            children,
+            /* @__PURE__ */ jsx(
+              Button,
+              {
+                variant: "ghost",
+                size: "icon-sm",
+                onClick: onClear,
+                "aria-label": clearLabel,
+                title: clearLabel,
+                className: "shrink-0",
+                children: /* @__PURE__ */ jsx(X, {})
+              }
+            )
+          ]
+        }
+      )
+    }
+  );
 }
 function FilterToolbar({
   search,
