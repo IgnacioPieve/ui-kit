@@ -47,7 +47,7 @@ const APPS = {
   },
   tasks: {
     port: 30900,
-    routes: ["/", "/hoy", "/programados", "/todos", "/ajustes", "/?r=2"],
+    routes: ["/", "/hoy", "/programados", "/todos", "/?r=2"],
     follow: ["/listas/"],
   },
 };
