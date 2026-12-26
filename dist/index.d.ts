@@ -236,8 +236,9 @@ interface CoverProps {
     aside?: ReactNode;
     /** One of the `Art*` drawings, made from the screen's own data. */
     art?: ReactNode;
-    /** What the bar shows once the cover scrolled away. Default: `value`. */
-    compact?: ReactNode;
+    /** Keep `label` and `value` in view once the cover scrolled away. Only for a
+     * number that changes with what is done further down the page. */
+    pinned?: boolean;
     /** Replaces the text block, for a cover that is itself a control. */
     children?: ReactNode;
     className?: string;
@@ -248,7 +249,7 @@ interface CoverProps {
  *
  * It renders into the shell, above the sheet, wherever it is written.
  */
-declare function Cover({ title, label, value, detail, aside, art, compact, children, className, }: CoverProps): React.JSX.Element | null;
+declare function Cover({ title, label, value, detail, aside, art, pinned, children, className, }: CoverProps): React.JSX.Element | null;
 interface CoverStatProps {
     label: ReactNode;
     value: ReactNode;

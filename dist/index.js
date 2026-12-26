@@ -900,6 +900,7 @@ function AppShell({
         !phone && /* @__PURE__ */ jsxs("aside", { className: "app-rail", children: [
           brand,
           nav.length > 0 && /* @__PURE__ */ jsx(SectionNav, { className: "app-rail-nav", active, children: items("app-rail-item") }),
+          /* @__PURE__ */ jsx("div", { className: "app-float on-field", "data-compact": compact, "aria-hidden": true, children: /* @__PURE__ */ jsx("div", { ref: setBarFigure, className: "bar-figure" }) }),
           actions && /* @__PURE__ */ jsx("div", { className: "app-rail-actions", children: actions })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "app-stage", children: [
@@ -921,7 +922,6 @@ function AppShell({
               ]
             }
           ),
-          !phone && /* @__PURE__ */ jsx("div", { className: "app-float on-field", "data-compact": compact, "aria-hidden": true, children: /* @__PURE__ */ jsx("div", { ref: setBarFigure, className: "bar-figure" }) }),
           /* @__PURE__ */ jsx("div", { className: "app-cover-slot on-field", children: /* @__PURE__ */ jsx("div", { ref: setCover }) }),
           /* @__PURE__ */ jsx("main", { id: "main-content", tabIndex: -1, className: cn("app-sheet", className), children })
         ] }),
@@ -1021,13 +1021,16 @@ function Cover({
   detail,
   aside,
   art,
-  compact,
+  pinned = false,
   children,
   className
 }) {
   const shell = useShell();
   if (!shell?.cover) return null;
-  const figure = compact ?? value ?? title;
+  const reminder = pinned && value !== void 0 ? /* @__PURE__ */ jsxs("span", { className: "bar-pinned", children: [
+    label && /* @__PURE__ */ jsx("span", { className: "bar-pinned-label", children: label }),
+    /* @__PURE__ */ jsx("span", { className: "tabular-nums", children: value })
+  ] }) : shell.phone && title;
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     createPortal(
       /* @__PURE__ */ jsxs("section", { className: cn("cover", className), "data-size": title ? "title" : void 0, children: [
@@ -1042,7 +1045,7 @@ function Cover({
       ] }),
       shell.cover
     ),
-    figure && shell.barFigure && createPortal(figure, shell.barFigure)
+    reminder && shell.barFigure && createPortal(reminder, shell.barFigure)
   ] });
 }
 function CoverStat({ label, value, hint }) {

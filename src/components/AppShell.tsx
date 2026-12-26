@@ -148,6 +148,9 @@ export function AppShell({
                 {items("app-rail-item")}
               </SectionNav>
             )}
+            <div className="app-float on-field" data-compact={compact} aria-hidden>
+              <div ref={setBarFigure} className="bar-figure" />
+            </div>
             {actions && <div className="app-rail-actions">{actions}</div>}
           </aside>
         )}
@@ -168,11 +171,6 @@ export function AppShell({
               <div ref={setBarEnd} className="flex shrink-0 items-center" />
               {!detail && actions && <div className="flex shrink-0 items-center">{actions}</div>}
             </header>
-          )}
-          {!phone && (
-            <div className="app-float on-field" data-compact={compact} aria-hidden>
-              <div ref={setBarFigure} className="bar-figure" />
-            </div>
           )}
           <div className="app-cover-slot on-field">
             <div ref={setCover} />

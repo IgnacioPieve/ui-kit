@@ -6,7 +6,8 @@ export interface ShellSlots {
   cover: HTMLElement | null;
   barStart: HTMLElement | null;
   barEnd: HTMLElement | null;
-  /** What the bar shows once the cover has scrolled away. */
+  /** What the bar shows once the cover has scrolled away: the name of the screen
+   * or a pinned number. Empty, the brand stays. */
   barFigure: HTMLElement | null;
   dockAction: HTMLElement | null;
   /** A detail screen: the bar holds "back", and the dock gets out of the way. */

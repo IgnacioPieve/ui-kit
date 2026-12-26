@@ -265,19 +265,48 @@ body {
   pointer-events: none;
 }
 
-.app-bar[data-compact="true"] .app-bar-title > :not(.bar-figure) {
+.app-bar[data-compact="true"] .app-bar-title:has(> .bar-figure:not(:empty)) > :not(.bar-figure) {
   opacity: 0;
   transform: translateY(-70%);
   pointer-events: none;
 }
 
-/* Above the phone there is no bar: the figure comes back as a pill once its
- * cover is out of sight, so a total stays in view while you edit it. */
+/* The name over the number; beside it in the pill. */
+.bar-pinned {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.bar-pinned > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-pinned-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.app-float .bar-pinned {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.app-float .bar-pinned-label {
+  font-size: 0.8125rem;
+}
+
+/* Above the phone there is no bar: a pinned number comes back as a pill once its
+ * cover is out of sight, so a total stays in view while you edit it. Rows keep
+ * their names at the left and their amounts at the right: it floats between. */
 .app-float {
   position: fixed;
-  z-index: 30;
   top: 1rem;
-  right: 1.5rem;
+  left: calc(50% + 3rem);
+  translate: -50%;
   max-width: 20rem;
   padding: 0.5rem 1.125rem;
   border-radius: 999px;
@@ -289,6 +318,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  pointer-events: none;
   transition: transform 0.45s var(--ease-spring), opacity 0.2s;
 }
 
@@ -299,7 +329,6 @@ body {
 .app-float[data-compact="false"] {
   opacity: 0;
   transform: translateY(-160%);
-  pointer-events: none;
 }
 
 .app-cover-slot {
@@ -509,6 +538,7 @@ body:has([data-bottom-bar]) .app-dock {
 
   .app-rail {
     position: sticky;
+    z-index: 30;
     top: 0;
     display: flex;
     flex-direction: column;
@@ -626,6 +656,27 @@ body:has([data-bottom-bar]) .app-dock {
   .app-rail-item svg {
     width: 1.1875rem;
     height: 1.1875rem;
+  }
+
+  /* The sidebar has room of its own, so nothing on the page gets covered. */
+  .app-float {
+    position: static;
+    translate: none;
+    max-width: none;
+    padding: 0.75rem;
+    border-radius: 0.875rem;
+    box-shadow: none;
+  }
+
+  .app-float[data-compact="false"] {
+    transform: translateY(-0.5rem);
+  }
+
+  .app-float .bar-pinned {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    font-size: 1.25rem;
   }
 
   .app-rail-actions {

@@ -17,8 +17,9 @@ export interface CoverProps {
   aside?: ReactNode;
   /** One of the `Art*` drawings, made from the screen's own data. */
   art?: ReactNode;
-  /** What the bar shows once the cover scrolled away. Default: `value`. */
-  compact?: ReactNode;
+  /** Keep `label` and `value` in view once the cover scrolled away. Only for a
+   * number that changes with what is done further down the page. */
+  pinned?: boolean;
   /** Replaces the text block, for a cover that is itself a control. */
   children?: ReactNode;
   className?: string;
@@ -37,13 +38,22 @@ export function Cover({
   detail,
   aside,
   art,
-  compact,
+  pinned = false,
   children,
   className,
 }: CoverProps) {
   const shell = useShell();
   if (!shell?.cover) return null;
-  const figure = compact ?? value ?? title;
+  // A number never goes up alone: away from its cover, nobody knows what it is.
+  const reminder =
+    pinned && value !== undefined ? (
+      <span className="bar-pinned">
+        {label && <span className="bar-pinned-label">{label}</span>}
+        <span className="tabular-nums">{value}</span>
+      </span>
+    ) : (
+      shell.phone && title
+    );
   return (
     <>
       {createPortal(
@@ -69,7 +79,7 @@ export function Cover({
         </section>,
         shell.cover,
       )}
-      {figure && shell.barFigure && createPortal(figure, shell.barFigure)}
+      {reminder && shell.barFigure && createPortal(reminder, shell.barFigure)}
     </>
   );
 }
