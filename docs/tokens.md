@@ -120,6 +120,7 @@ Definidas en `styles.css`, fuera de Tailwind:
 | Clase | Para qué |
 |---|---|
 | `.markdown` | Estilos del contenido renderizado por `<Markdown />`: párrafos, listas, código, tablas, citas. |
+| `.note-field`, `.note-input` | `<NoteField />`: mismo cuerpo de letra leyendo que escribiendo, y el campo crece con lo escrito. |
 | `.record-list` | Una lista de filas sobre el fondo, separadas por líneas finas. Una `Card` adentro pierde su superficie. |
 | `.record-columns` | Sumada a `.record-list`, dos columnas desde 1120px. Para filas cortas cuyo orden no se edita. |
 | `.split` | Desde 1120px, el `FilterToolbar` que tenga adentro pasa a una columna fija a la derecha; abajo de eso, todo apilado. |

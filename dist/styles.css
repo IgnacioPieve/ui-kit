@@ -1409,7 +1409,11 @@ table {
 
 /* --- Rendered Markdown ---------------------------------------------------- */
 
-.markdown { font-size: 0.9375rem; line-height: 1.6; }
+.markdown { font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+/* Un salto de línea es un salto de línea. El `<br>` que Markdown agrega con dos
+   espacios al final viene seguido de otro salto: se cuenta uno solo. */
+.markdown p { white-space: pre-line; }
+.markdown p br { display: none; }
 .markdown > :first-child { margin-top: 0; }
 .markdown > :last-child { margin-bottom: 0; }
 .markdown :is(p, ul, ol, blockquote) { margin: 0.625rem 0; }
@@ -1431,6 +1435,13 @@ table {
 .markdown blockquote { border-left: 3px solid oklch(var(--primary) / 0.4); padding-left: 0.875rem; color: oklch(var(--muted-foreground)); }
 .markdown table { margin: 0.625rem 0; border-collapse: collapse; }
 .markdown :is(th, td) { border-bottom: 1px solid oklch(var(--border)); padding: 0.375rem 0.75rem 0.375rem 0; text-align: left; }
+
+/* --- Note field ------------------------------------------------------------ */
+
+/* Crece con lo escrito; donde no está soportado queda el alto de lectura. */
+.note-input { field-sizing: content; }
+/* Mismo cuerpo leyendo que escribiendo (el piso de 16px de abajo). */
+@media (max-width: 1119px) { .note-field .markdown { font-size: 1rem; } }
 
 /* --- Small utilities and platform fixes ----------------------------------- */
 

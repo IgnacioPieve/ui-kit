@@ -47,6 +47,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
 export { Collapsible, type CollapsibleProps } from "./Collapsible";
 export { CopyButton, type CopyButtonProps } from "./CopyButton";
 export { Markdown, type MarkdownProps } from "./Markdown";
+export { NoteField, type NoteFieldProps } from "./NoteField";
 export { Autocomplete, type AutocompleteProps } from "./Autocomplete";
 export { FileDropzone, type FileDropzoneProps } from "./FileDropzone";
 export { CameraButton, type CameraButtonProps } from "./CameraButton";

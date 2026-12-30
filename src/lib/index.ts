@@ -32,4 +32,5 @@ export {
   filenameFromDisposition,
   genId,
 } from "./browser";
+export { notePreview, noteToMarkdown } from "./note";
 export { withViewTransition } from "./transition";

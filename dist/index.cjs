@@ -393,6 +393,8 @@ var labels = {
   reload: "Volver a cargar",
   loadError: "No se pudieron cargar los datos",
   retry: "Reintentar",
+  bold: "Negrita",
+  bulletList: "Lista",
   cancel: "Cancelar",
   clear: "Limpiar",
   clearFilters: "Limpiar filtros",
@@ -405,9 +407,12 @@ var labels = {
   /** Lo que dibuja `DateInput` cuando está vacío y la app no dijo otra cosa. */
   datePlaceholder: "dd/mm/aaaa",
   download: "Descargar",
+  editNote: "Editar nota",
   filters: "Filtros",
+  format: "Formato",
   dropzone: "Arrastr\xE1 archivos ac\xE1, hac\xE9 clic o peg\xE1 con Ctrl+V",
   dropzoneActive: "Solt\xE1 los archivos\u2026",
+  italic: "It\xE1lica",
   openLink: "Abrir enlace",
   saveError: "No se pudo guardar",
   saved: "Guardado",
@@ -1753,7 +1758,299 @@ function CopyButton({
   );
 }
 function Markdown({ children, className }) {
-  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("markdown", className), children: /* @__PURE__ */ jsxRuntime.jsx(ReactMarkdown__default.default, { remarkPlugins: [remarkGfm__default.default], children }) });
+  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: cn("markdown", className), children: /* @__PURE__ */ jsxRuntime.jsx(
+    ReactMarkdown__default.default,
+    {
+      remarkPlugins: [remarkGfm__default.default],
+      components: {
+        a: ({ node: _node, ...props }) => /* @__PURE__ */ jsxRuntime.jsx("a", { ...props, target: "_blank", rel: "noopener noreferrer" })
+      },
+      children
+    }
+  ) });
+}
+
+// src/lib/note.ts
+var BULLET = /^(\s*)[-*+–•]\s+/;
+var LIST_PREFIX = /^\s*(?:[-*+–•]|\d+[.)])\s+/;
+var LOOSE_BULLET = /^(\s*)[–•]\s+(?=\S)/;
+var FENCE = /^\s*(?:```|~~~)/;
+var UNDERLINE = /^\s{0,3}(?:-+|=+)\s*$/;
+function noteToMarkdown(note) {
+  const lines = note.split(/\r?\n/);
+  const out = [];
+  let fenced = false;
+  lines.forEach((line, i) => {
+    if (FENCE.test(line)) fenced = !fenced;
+    else if (!fenced) {
+      const previous = lines[i - 1] ?? "";
+      const loose = (other) => other !== void 0 && LOOSE_BULLET.test(other);
+      if (loose(line) && (loose(lines[i - 1]) || loose(lines[i + 1]))) {
+        line = line.replace(LOOSE_BULLET, "$1- ");
+      }
+      const afterList = LIST_PREFIX.test(previous) && !LIST_PREFIX.test(line) && /^\S/.test(line);
+      if (previous.trim() && (afterList || UNDERLINE.test(line))) out.push("");
+    }
+    out.push(line);
+  });
+  return out.join("\n");
+}
+var STRIP = [
+  [/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2"],
+  [/~~(?=\S)(.+?)(?<=\S)~~/g, "$1"],
+  [/(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])/g, "$1"],
+  [/(?<!\w)_(?=\S)(.+?)(?<=\S)_(?!\w)/g, "$1"],
+  [/`([^`]+)`/g, "$1"]
+];
+function notePreview(note) {
+  const line = note.split(/\r?\n/).find((l) => l.trim()) ?? "";
+  return line.trim().replace(/^(?:#{1,6}|>)\s+/, "").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").split(/(https?:\/\/[^\s*]+)/).map(
+    (part, i) => i % 2 ? part : STRIP.reduce((text, [mark, by]) => text.replace(mark, by), part)
+  ).join("").replace(/(\*\*|__)(https?:\/\/[^\s*]+)\1/g, "$2");
+}
+function toggleMark(value, start, end, mark) {
+  if (start === end) {
+    while (start > 0 && /[\p{L}\p{N}]/u.test(value[start - 1])) start--;
+    while (end < value.length && /[\p{L}\p{N}]/u.test(value[end])) end++;
+  }
+  while (end > start && /\s/.test(value[end - 1])) end--;
+  while (start < end && /\s/.test(value[start])) start++;
+  const size = mark.length;
+  const selected = value.slice(start, end);
+  if (value.slice(start - size, start) === mark && value.slice(end, end + size) === mark && start >= size) {
+    return {
+      from: start - size,
+      to: end + size,
+      text: selected,
+      selectionStart: start - size,
+      selectionEnd: end - size
+    };
+  }
+  const marked = (body) => body.length > size * 2 && body.startsWith(mark) && body.endsWith(mark);
+  const parts = selected.split("\n").map((line) => {
+    const prefix = LIST_PREFIX.exec(line)?.[0] ?? /^\s*/.exec(line)[0];
+    const rest = line.slice(prefix.length);
+    const body = rest.trimEnd();
+    return { prefix, body, tail: rest.slice(body.length) };
+  });
+  const filled = parts.filter((part) => part.body);
+  const remove = filled.length > 0 && filled.every((part) => marked(part.body));
+  const text = selected ? parts.map(({ prefix, body, tail }) => {
+    if (!body) return prefix + tail;
+    if (remove) return prefix + body.slice(size, -size) + tail;
+    return prefix + (marked(body) ? body : mark + body + mark) + tail;
+  }).join("\n") : mark + mark;
+  const inner = !selected || parts.length === 1 && !remove && !parts[0].prefix;
+  return {
+    from: start,
+    to: end,
+    text,
+    selectionStart: start + (inner ? size : 0),
+    selectionEnd: start + text.length - (inner ? size : 0)
+  };
+}
+function toggleBullets(value, start, end) {
+  const from = value.lastIndexOf("\n", start - 1) + 1;
+  const next = value.indexOf("\n", end);
+  const to = next === -1 ? value.length : next;
+  const lines = value.slice(from, to).split("\n");
+  const filled = lines.filter((line) => line.trim());
+  const remove = filled.length > 0 && filled.every((line) => BULLET.test(line));
+  const text = lines.map((line) => {
+    if (remove) return line.replace(BULLET, "$1");
+    if (BULLET.test(line) || !line.trim() && lines.length > 1) return line;
+    return `- ${line}`;
+  }).join("\n");
+  const caret = from + text.length;
+  return {
+    from,
+    to,
+    text,
+    selectionStart: start === end ? Math.max(from, caret - (to - end)) : from,
+    selectionEnd: start === end ? Math.max(from, caret - (to - end)) : caret
+  };
+}
+function continueList(value, caret) {
+  const from = value.lastIndexOf("\n", caret - 1) + 1;
+  const line = value.slice(from, caret);
+  const match = /^(\s*)(?:([-*+–•])|(\d+)([.)]))\s+/.exec(line);
+  if (!match) return null;
+  if (line === match[0]) {
+    return { from, to: caret, text: "", selectionStart: from, selectionEnd: from };
+  }
+  const [, indent, bullet, number, dot] = match;
+  const text = `
+${indent}${bullet ?? `${Number(number) + 1}${dot}`} `;
+  const at = caret + text.length;
+  return { from: caret, to: caret, text, selectionStart: at, selectionEnd: at };
+}
+function applyEdit(field, edit) {
+  field.focus();
+  field.setSelectionRange(edit.from, edit.to);
+  const done = edit.text ? document.execCommand("insertText", false, edit.text) : document.execCommand("delete");
+  if (!done) {
+    field.setRangeText(edit.text, edit.from, edit.to, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  field.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+}
+function NoteField({
+  value,
+  onChange,
+  onCommit,
+  id,
+  "aria-label": ariaLabel,
+  placeholder,
+  variant = "default",
+  className
+}) {
+  const [editing, setEditing] = React12.useState(false);
+  const [minHeight, setMinHeight] = React12.useState();
+  const root = React12.useRef(null);
+  const field = React12.useRef(null);
+  const pressed = React12.useRef(false);
+  const leaving = React12.useRef();
+  React12.useEffect(() => {
+    if (!editing) return;
+    const down = () => {
+      pressed.current = true;
+    };
+    const up = () => {
+      pressed.current = false;
+      leaving.current?.();
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", up, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", up, true);
+      pressed.current = false;
+      leaving.current = void 0;
+    };
+  }, [editing]);
+  const edit = () => {
+    reactDom.flushSync(() => {
+      setMinHeight(root.current?.offsetHeight);
+      setEditing(true);
+    });
+    field.current?.focus();
+    field.current?.setSelectionRange(value.length, value.length);
+  };
+  const openFromText = (event) => {
+    if (event.target.closest("a, button")) return;
+    if (window.getSelection()?.toString()) return;
+    edit();
+  };
+  const leave = (event) => {
+    if (root.current?.contains(event.relatedTarget)) return;
+    if (document.activeElement === field.current) {
+      onCommit?.();
+      return;
+    }
+    onCommit?.();
+    leaving.current = () => {
+      leaving.current = void 0;
+      setTimeout(() => {
+        if (root.current?.contains(document.activeElement)) return;
+        setEditing(false);
+        setMinHeight(void 0);
+      }, 50);
+    };
+    if (!pressed.current) leaving.current();
+  };
+  const format = (action) => {
+    const el = field.current;
+    if (el) applyEdit(el, action(el.value, el.selectionStart, el.selectionEnd));
+  };
+  const onKeyDown = (event) => {
+    if (event.nativeEvent.isComposing) return;
+    const el = event.currentTarget;
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
+      const mark = { b: "**", i: "_" }[event.key.toLowerCase()];
+      if (!mark) return;
+      event.preventDefault();
+      format((text, start, end) => toggleMark(text, start, end, mark));
+    } else if (event.key === "Enter" && !event.shiftKey && el.selectionStart === el.selectionEnd) {
+      const next = continueList(el.value, el.selectionStart);
+      if (!next) return;
+      event.preventDefault();
+      applyEdit(el, next);
+    }
+  };
+  const bare = variant === "bare";
+  if (!editing && value.trim()) {
+    return /* @__PURE__ */ jsxRuntime.jsxs(
+      "div",
+      {
+        ref: root,
+        onClick: openFromText,
+        className: cn(
+          "note-field w-full cursor-text",
+          bare ? "py-2.5" : "rounded-[0.875rem] border border-input bg-background px-3.5 py-2.5",
+          className
+        ),
+        children: [
+          /* @__PURE__ */ jsxRuntime.jsx(
+            Button,
+            {
+              type: "button",
+              id,
+              variant: "ghost",
+              size: "icon-sm",
+              onClick: edit,
+              "aria-label": labels.editNote,
+              className: "float-right -mr-1.5 -mt-1.5 ml-1 text-muted-foreground",
+              children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Pencil, { className: "size-3.5" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntime.jsx(Markdown, { children: noteToMarkdown(value) })
+        ]
+      }
+    );
+  }
+  const tools = [
+    { label: labels.bold, icon: lucideReact.Bold, run: () => format((t, s, e) => toggleMark(t, s, e, "**")) },
+    { label: labels.italic, icon: lucideReact.Italic, run: () => format((t, s, e) => toggleMark(t, s, e, "_")) },
+    { label: labels.bulletList, icon: lucideReact.List, run: () => format(toggleBullets) }
+  ];
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { ref: root, className: "note-field w-full", onBlur: leave, onFocus: () => setEditing(true), children: [
+    editing && /* @__PURE__ */ jsxRuntime.jsx("div", { role: "toolbar", "aria-label": labels.format, className: "mb-1 flex gap-1", children: tools.map(({ label, icon: Icon, run }) => /* @__PURE__ */ jsxRuntime.jsx(
+      Button,
+      {
+        type: "button",
+        variant: "ghost",
+        size: "icon-sm",
+        "aria-label": label,
+        title: label,
+        className: "hover:bg-transparent active:bg-muted",
+        onMouseDown: (event) => event.preventDefault(),
+        onClick: run,
+        children: /* @__PURE__ */ jsxRuntime.jsx(Icon, { className: "size-4" })
+      },
+      label
+    )) }),
+    /* @__PURE__ */ jsxRuntime.jsx(
+      Textarea,
+      {
+        ref: field,
+        id,
+        value,
+        onChange: (event) => onChange(event.target.value),
+        onKeyDown,
+        placeholder,
+        "aria-label": ariaLabel,
+        rows: 2,
+        style: { minHeight },
+        className: cn(
+          "note-input",
+          bare && "min-h-0 resize-none rounded-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0",
+          className
+        )
+      }
+    )
+  ] });
 }
 function useClickOutside(ref, handler, enabled = true) {
   React12.useEffect(() => {
@@ -2676,6 +2973,7 @@ exports.LoadError = LoadError;
 exports.MONEY_LOCALE = MONEY_LOCALE;
 exports.Markdown = Markdown;
 exports.MonthHeading = MonthHeading;
+exports.NoteField = NoteField;
 exports.PHONE = PHONE;
 exports.PageHeader = PageHeader;
 exports.PrimaryAction = PrimaryAction;
@@ -2726,6 +3024,8 @@ exports.labels = labels;
 exports.linkHost = linkHost;
 exports.linkKind = linkKind;
 exports.log = log;
+exports.notePreview = notePreview;
+exports.noteToMarkdown = noteToMarkdown;
 exports.parseLocalDate = parseLocalDate;
 exports.safeUrl = safeUrl;
 exports.todayISO = todayISO;

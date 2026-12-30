@@ -54,7 +54,7 @@ $D npm run build        # tsup -> dist/ (ESM + CJS + .d.ts + styles.css)
 $D npm run dev          # tsup --watch
 ```
 
-`$D npm test` builds and runs the autosave and HTTP regression tests. A green
+`$D npm test` builds and runs the autosave, HTTP and note regression tests. A green
 `typecheck` plus a green `test` is the gate — but see **Traps**: green does not
 prove the styles reach the apps. `scripts/measure-ui.mjs` is what proves it: it
 opens every app at 390px in both themes over CDP and fails on horizontal
@@ -141,6 +141,13 @@ Things that fail **silently** or in a confusing way:
   mismo tamaño una encima de la otra. En Safari se ve como un borde raro con
   las esquinas sucias, y en Chrome como un halo claro. Hay que apagar las dos
   (`ring-0` **y** `ring-offset-0`), que es lo que hace `variant="bare"`.
+
+- **A note is stored exactly as typed.** `noteToMarkdown` adapts old plain text
+  (dash lists, single line breaks) only to draw it; never write its output back.
+- **`NoteField` waits for the pointer to lift before going back to reading.**
+  The two views differ in height: swapping on blur moves the button being
+  pressed and the tap is lost. The toolbar cancels `mousedown`, not
+  `pointerdown`: only the first one keeps the focus in the field.
 
 - **Tailwind v3 does not merge `content` across presets** — the app's array wins
   outright. That is why apps must go through `defineAppConfig`; otherwise classes

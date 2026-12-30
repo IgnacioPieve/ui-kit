@@ -614,6 +614,28 @@ interface MarkdownProps {
  */
 declare function Markdown({ children, className }: MarkdownProps): React.JSX.Element;
 
+interface NoteFieldProps {
+    value: string;
+    onChange: (value: string) => void;
+    /** Al salir del campo, barra de formato incluida: es donde se guarda. */
+    onCommit?: () => void;
+    /** Para el `<label>`: apunta al campo, o al botón de editar si se está leyendo. */
+    id?: string;
+    /** Nombre del campo cuando no tiene un `<label>` al lado. */
+    "aria-label"?: string;
+    placeholder?: string;
+    /** `bare` va sin caja, para una nota que es parte del encabezado. */
+    variant?: "default" | "bare";
+    className?: string;
+}
+/**
+ * Una nota que se lee con formato y se edita como texto.
+ *
+ * Tocarla abre el campo con su barra (negrita, itálica, lista); al salir vuelve
+ * a dibujarse. Se guarda tal cual se escribió: el Markdown es solo la vista.
+ */
+declare function NoteField({ value, onChange, onCommit, id, "aria-label": ariaLabel, placeholder, variant, className, }: NoteFieldProps): React.JSX.Element;
+
 interface AutocompleteProps<T> {
     value: string;
     onChange: (value: string) => void;
@@ -912,6 +934,23 @@ declare function downloadJson(data: unknown, filename: string): void;
 declare function filenameFromDisposition(disposition: string | null, fallback: string): string;
 
 /**
+ * Prepara una nota para dibujarla como Markdown sin sorpresas. **Nunca se
+ * guarda**: lo que se escribió queda como se escribió.
+ *
+ * - Dos o más renglones seguidos con `–` o `•` son una lista. Uno solo no: una
+ *   raya suelta puede ser un diálogo o una aclaración.
+ * - El renglón que sigue a una lista es un párrafo nuevo, no la continuación
+ *   del último ítem.
+ * - Una línea de guiones separa; no convierte en título al renglón de arriba.
+ */
+declare function noteToMarkdown(note: string): string;
+/**
+ * El primer renglón con texto, sin las marcas de formato: para una fila o un
+ * aviso, donde los asteriscos se verían crudos. Los links quedan enteros.
+ */
+declare function notePreview(note: string): string;
+
+/**
  * Runs an update inside a View Transition, so an element that carries the same
  * `view-transition-name` before and after travels between both places.
  * Without support —or with reduced motion— the update simply happens.
@@ -982,6 +1021,8 @@ declare const labels: {
     readonly reload: "Volver a cargar";
     readonly loadError: "No se pudieron cargar los datos";
     readonly retry: "Reintentar";
+    readonly bold: "Negrita";
+    readonly bulletList: "Lista";
     readonly cancel: "Cancelar";
     readonly clear: "Limpiar";
     readonly clearFilters: "Limpiar filtros";
@@ -994,9 +1035,12 @@ declare const labels: {
     /** Lo que dibuja `DateInput` cuando está vacío y la app no dijo otra cosa. */
     readonly datePlaceholder: "dd/mm/aaaa";
     readonly download: "Descargar";
+    readonly editNote: "Editar nota";
     readonly filters: "Filtros";
+    readonly format: "Formato";
     readonly dropzone: "Arrastrá archivos acá, hacé clic o pegá con Ctrl+V";
     readonly dropzoneActive: "Soltá los archivos…";
+    readonly italic: "Itálica";
     readonly openLink: "Abrir enlace";
     readonly saveError: "No se pudo guardar";
     readonly saved: "Guardado";
@@ -1009,5 +1053,5 @@ declare const labels: {
 };
 type Labels = typeof labels;
 
-export { AppBrand, AppShell, ArtBarcode, ArtColumns, ArtDots, ArtImage, ArtProfile, ArtRings, ArtTracks, Autocomplete, AutosaveIndicator, Badge, Button, CameraButton, Card, CardContent, CardFooter, CardHeader, CardTitle, Checkbox, Collapsible, ConfirmDialog, CopyButton, Cover, CoverStat, DateInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, Field, Figure, FileDropzone, FilePreview, FilterChip, FilterChipGroup, FilterToolbar, FormActions, HttpError, InfiniteScrollTrigger, Input, LOCALE, Label, LinkPreview, LoadError, MONEY_LOCALE, Markdown, MonthHeading, PHONE, PageHeader, PrimaryAction, Progress, SearchInput, SectionHeading, Select, SelectionBar, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Skeleton, SkeletonList, Spinner, Switch, Textarea, ThemeToggle, Toaster, ToggleGroup, badgeVariants, buildQuery, buttonVariants, capitalize, cn, copyToClipboard, createHttpClient, downloadBlob, downloadJson, fileKind, filenameFromDisposition, formatAmount, formatCurrency, formatDate, formatDayMonth, formatFileSize, formatMonthYear, formatShortDate, genId, groupByMonth, inputVariants, labels, linkHost, linkKind, log, parseLocalDate, safeUrl, todayISO, useAutoList, useAutosave, useClickOutside, useDebounce, useDetailScreen, useIndicator, useMediaQuery, useTheme, withViewTransition, youtubeEmbedUrl };
-export type { AppBrandProps, AppNavItem, AppShellProps, ArtColumnsProps, ArtDotsProps, AutocompleteProps, Autosave, AutosaveIndicatorProps, AutosaveStatus, BadgeProps, ButtonProps, CameraButtonProps, CardProps, CollapsibleProps, ConfirmDialogProps, CopyButtonProps, CoverProps, CoverStatProps, DateInputProps, EmptyStateProps, FieldProps, FigureProps, FileDropzoneProps, FileKind, FilePreviewProps, FilterChipGroupProps, FilterChipOption, FilterChipProps, FilterToolbarProps, FormActionsProps, HttpClient, HttpClientOptions, InfiniteScrollTriggerProps, InputProps, Labels, LinkKind, LinkPreviewProps, LoadErrorProps, MarkdownProps, MonthGroup, MonthHeadingProps, PageHeaderProps, ProgressProps, QueryParams, SearchInputProps, SectionHeadingProps, SelectionBarProps, SheetContentProps, SkeletonListProps, SpinnerProps, Theme, ThemeToggleProps, ToggleGroupOption, ToggleGroupProps };
+export { AppBrand, AppShell, ArtBarcode, ArtColumns, ArtDots, ArtImage, ArtProfile, ArtRings, ArtTracks, Autocomplete, AutosaveIndicator, Badge, Button, CameraButton, Card, CardContent, CardFooter, CardHeader, CardTitle, Checkbox, Collapsible, ConfirmDialog, CopyButton, Cover, CoverStat, DateInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, Field, Figure, FileDropzone, FilePreview, FilterChip, FilterChipGroup, FilterToolbar, FormActions, HttpError, InfiniteScrollTrigger, Input, LOCALE, Label, LinkPreview, LoadError, MONEY_LOCALE, Markdown, MonthHeading, NoteField, PHONE, PageHeader, PrimaryAction, Progress, SearchInput, SectionHeading, Select, SelectionBar, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Skeleton, SkeletonList, Spinner, Switch, Textarea, ThemeToggle, Toaster, ToggleGroup, badgeVariants, buildQuery, buttonVariants, capitalize, cn, copyToClipboard, createHttpClient, downloadBlob, downloadJson, fileKind, filenameFromDisposition, formatAmount, formatCurrency, formatDate, formatDayMonth, formatFileSize, formatMonthYear, formatShortDate, genId, groupByMonth, inputVariants, labels, linkHost, linkKind, log, notePreview, noteToMarkdown, parseLocalDate, safeUrl, todayISO, useAutoList, useAutosave, useClickOutside, useDebounce, useDetailScreen, useIndicator, useMediaQuery, useTheme, withViewTransition, youtubeEmbedUrl };
+export type { AppBrandProps, AppNavItem, AppShellProps, ArtColumnsProps, ArtDotsProps, AutocompleteProps, Autosave, AutosaveIndicatorProps, AutosaveStatus, BadgeProps, ButtonProps, CameraButtonProps, CardProps, CollapsibleProps, ConfirmDialogProps, CopyButtonProps, CoverProps, CoverStatProps, DateInputProps, EmptyStateProps, FieldProps, FigureProps, FileDropzoneProps, FileKind, FilePreviewProps, FilterChipGroupProps, FilterChipOption, FilterChipProps, FilterToolbarProps, FormActionsProps, HttpClient, HttpClientOptions, InfiniteScrollTriggerProps, InputProps, Labels, LinkKind, LinkPreviewProps, LoadErrorProps, MarkdownProps, MonthGroup, MonthHeadingProps, NoteFieldProps, PageHeaderProps, ProgressProps, QueryParams, SearchInputProps, SectionHeadingProps, SelectionBarProps, SheetContentProps, SkeletonListProps, SpinnerProps, Theme, ThemeToggleProps, ToggleGroupOption, ToggleGroupProps };

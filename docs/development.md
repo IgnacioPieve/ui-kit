@@ -44,7 +44,7 @@ $D npm run dev          # tsup --watch
 ## Verificación
 
 `npm run typecheck` y `npm test` en verde son el gate del repo. `npm test`
-compila y corre `tests/*.test.mjs` (autoguardado y cliente HTTP) contra `dist/`.
+compila y corre `tests/*.test.mjs` (autoguardado, cliente HTTP y notas) contra `dist/`.
 
 Pero el build verde **no** garantiza que los estilos lleguen: si agregás un
 componente que usa una clase que ninguna app escribe por su cuenta, verificá que
