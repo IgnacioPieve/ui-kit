@@ -631,8 +631,9 @@ interface NoteFieldProps {
 /**
  * Una nota que se lee con formato y se edita como texto.
  *
- * Tocarla abre el campo con su barra (negrita, itálica, lista); al salir vuelve
- * a dibujarse. Se guarda tal cual se escribió: el Markdown es solo la vista.
+ * Tocarla abre el campo con su barra (negrita, itálica, lista, link); al salir
+ * vuelve a dibujarse. Pegar una dirección sobre un texto seleccionado lo linkea.
+ * Se guarda tal cual se escribió: el Markdown es solo la vista.
  */
 declare function NoteField({ value, onChange, onCommit, id, "aria-label": ariaLabel, placeholder, variant, className, }: NoteFieldProps): React.JSX.Element;
 
@@ -1041,6 +1042,8 @@ declare const labels: {
     readonly dropzone: "Arrastrá archivos acá, hacé clic o pegá con Ctrl+V";
     readonly dropzoneActive: "Soltá los archivos…";
     readonly italic: "Itálica";
+    readonly link: "Link";
+    readonly linkHint: "Seleccioná el texto que va a llevar el link";
     readonly openLink: "Abrir enlace";
     readonly saveError: "No se pudo guardar";
     readonly saved: "Guardado";

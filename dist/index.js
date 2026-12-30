@@ -5,7 +5,7 @@ import { cva } from 'class-variance-authority';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
-import { ChevronDown, Minus, Check, X, ChevronRight, Loader2, Sun, Moon, Search, SlidersHorizontal, Copy, Pencil, Bold, Italic, List, Upload, Camera, FileText, File as File$1, Link2, AlertCircle, RotateCcw, CircleAlert, ExternalLink, Download } from 'lucide-react';
+import { ChevronDown, Minus, Check, X, ChevronRight, Loader2, Sun, Moon, Search, SlidersHorizontal, Copy, Pencil, Bold, Italic, List, Link, Upload, Camera, FileText, File as File$1, Link2, AlertCircle, RotateCcw, CircleAlert, ExternalLink, Download } from 'lucide-react';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -385,6 +385,8 @@ var labels = {
   dropzone: "Arrastr\xE1 archivos ac\xE1, hac\xE9 clic o peg\xE1 con Ctrl+V",
   dropzoneActive: "Solt\xE1 los archivos\u2026",
   italic: "It\xE1lica",
+  link: "Link",
+  linkHint: "Seleccion\xE1 el texto que va a llevar el link",
   openLink: "Abrir enlace",
   saveError: "No se pudo guardar",
   saved: "Guardado",
@@ -834,7 +836,7 @@ function activeSection(nav, pathname) {
 function AppShell({
   brand,
   nav = [],
-  link: Link = "a",
+  link: Link3 = "a",
   pathname,
   actions,
   children,
@@ -873,7 +875,7 @@ function AppShell({
   );
   const active = activeSection(nav, pathname ?? "/");
   const items = (itemClass) => nav.map(({ to, label, icon: Icon }) => /* @__PURE__ */ jsxs(
-    Link,
+    Link3,
     {
       to,
       className: itemClass,
@@ -1821,6 +1823,27 @@ function toggleMark(value, start, end, mark) {
     selectionEnd: start + text.length - (inner ? size : 0)
   };
 }
+function pastedUrl(text) {
+  const url = text.trim();
+  if (!/^(?:https?:\/\/|www\.)\S+$/i.test(url)) return null;
+  return (/^www\./i.test(url) ? `https://${url}` : url).replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/</g, "%3C").replace(/>/g, "%3E");
+}
+function linkText(value, start, end, url) {
+  while (end > start && /\s/.test(value[end - 1])) end--;
+  while (start < end && /\s/.test(value[start])) start++;
+  let label = value.slice(start, end);
+  if (!label || label.includes("\n") || pastedUrl(label)) return null;
+  const whole = /^\[([^\]]+)\]\([^)\s]*\)$/.exec(label);
+  const rest = /^\]\([^)\s]*\)/.exec(value.slice(end));
+  if (whole) label = whole[1];
+  else if (rest && value[start - 1] === "[") {
+    start--;
+    end += rest[0].length;
+  } else label = label.replace(/[[\]]/g, "\\$&");
+  const text = `[${label}](${url})`;
+  const caret = start + text.length - (url ? 0 : 1);
+  return { from: start, to: end, text, selectionStart: caret, selectionEnd: caret };
+}
 function toggleBullets(value, start, end) {
   const from = value.lastIndexOf("\n", start - 1) + 1;
   const next = value.indexOf("\n", end);
@@ -1936,6 +1959,27 @@ function NoteField({
     const el = field.current;
     if (el) applyEdit(el, action(el.value, el.selectionStart, el.selectionEnd));
   };
+  const onPaste = (event) => {
+    const el = event.currentTarget;
+    const url = pastedUrl(event.clipboardData.getData("text/plain"));
+    const edit2 = url && linkText(el.value, el.selectionStart, el.selectionEnd, url);
+    if (!edit2) return;
+    event.preventDefault();
+    applyEdit(el, edit2);
+  };
+  const link = async () => {
+    const el = field.current;
+    if (!el) return;
+    const { value: text, selectionStart: start, selectionEnd: end } = el;
+    if (start === end) {
+      toast(labels.linkHint);
+      return;
+    }
+    const copied = await navigator.clipboard?.readText?.().catch(() => "");
+    if (field.current !== el || el.value !== text) return;
+    const edit2 = linkText(text, start, end, pastedUrl(copied ?? "") ?? "");
+    if (edit2) applyEdit(el, edit2);
+  };
   const onKeyDown = (event) => {
     if (event.nativeEvent.isComposing) return;
     const el = event.currentTarget;
@@ -1985,7 +2029,8 @@ function NoteField({
   const tools = [
     { label: labels.bold, icon: Bold, run: () => format((t, s, e) => toggleMark(t, s, e, "**")) },
     { label: labels.italic, icon: Italic, run: () => format((t, s, e) => toggleMark(t, s, e, "_")) },
-    { label: labels.bulletList, icon: List, run: () => format(toggleBullets) }
+    { label: labels.bulletList, icon: List, run: () => format(toggleBullets) },
+    { label: labels.link, icon: Link, run: link }
   ];
   return /* @__PURE__ */ jsxs("div", { ref: root, className: "note-field w-full", onBlur: leave, onFocus: () => setEditing(true), children: [
     editing && /* @__PURE__ */ jsx("div", { role: "toolbar", "aria-label": labels.format, className: "mb-1 flex gap-1", children: tools.map(({ label, icon: Icon, run }) => /* @__PURE__ */ jsx(
@@ -2011,6 +2056,7 @@ function NoteField({
         value,
         onChange: (event) => onChange(event.target.value),
         onKeyDown,
+        onPaste,
         placeholder,
         "aria-label": ariaLabel,
         rows: 2,

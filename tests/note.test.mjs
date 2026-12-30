@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Markdown, notePreview, noteToMarkdown } from '../dist/index.js';
-import { continueList, toggleBullets, toggleMark } from '../src/lib/note.ts';
+import { continueList, linkText, pastedUrl, toggleBullets, toggleMark } from '../src/lib/note.ts';
 
 const apply = (value, edit) => value.slice(0, edit.from) + edit.text + value.slice(edit.to);
 /** `[` y `]` marcan la selección; `|`, el cursor. */
@@ -48,6 +48,38 @@ test('enter continues and ends a list', () => {
   assert.equal(run('- uno\n- |', (v, s) => continueList(v, s)), '- uno\n|');
   assert.equal(continueList('hola', 4), null);
   assert.equal(continueList('-5 grados', 9), null);
+});
+
+const URL_ = 'https://a.com/x';
+const link = (url) => (v, s, e) => linkText(v, s, e, url);
+for (const [name, url, before, after] of [
+  ['links the selection', URL_, 'pedir [turno] ya', `pedir [turno](${URL_})| ya`],
+  ['leaves the trailing space out', URL_, '[turno ]ya', `[turno](${URL_})| ya`],
+  ['waits for the address', '', '[turno] ya', '[turno](|) ya'],
+]) test(`link: ${name}`, () => {
+  const [s, e] = [before.indexOf('['), before.indexOf(']') - 1];
+  const value = before.replace(/[[\]]/g, '');
+  const edit = linkText(value, s, e, url);
+  const text = apply(value, edit);
+  assert.equal(`${text.slice(0, edit.selectionStart)}|${text.slice(edit.selectionEnd)}`, after);
+});
+test('link: an existing one changes its address', () => {
+  const note = 've [turno](https://viejo.com) ya';
+  for (const [s, e] of [[4, 9], [3, 30]]) assert.equal(apply(note, linkText(note, s, e, URL_)), `ve [turno](${URL_}) ya`);
+});
+test('link: nothing to link is a plain paste', () => {
+  assert.equal(linkText('hola', 2, 2, URL_), null);
+  assert.equal(linkText('a\nb', 0, 3, URL_), null);
+  assert.equal(linkText(URL_, 0, URL_.length, 'https://b.com'), null);
+});
+test('link: only a lone address counts', () => {
+  assert.equal(pastedUrl(' https://a.com/b\n'), 'https://a.com/b');
+  assert.equal(pastedUrl('www.a.com'), 'https://www.a.com');
+  assert.equal(pastedUrl('https://a.com/x_(y)'), 'https://a.com/x_%28y%29');
+  for (const text of ['hola', 'ver https://a.com', 'javascript:alert(1)', '']) assert.equal(pastedUrl(text), null);
+  const { from, to, text } = linkText('a [b] c', 2, 5, URL_);
+  assert.equal(from + to, 7);
+  assert.match(html(text), /<a [^>]*>\[b\]<\/a>/);
 });
 
 test('single line breaks survive', () => {

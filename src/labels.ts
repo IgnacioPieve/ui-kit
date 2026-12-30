@@ -32,6 +32,8 @@ export const labels = {
   dropzone: "Arrastrá archivos acá, hacé clic o pegá con Ctrl+V",
   dropzoneActive: "Soltá los archivos…",
   italic: "Itálica",
+  link: "Link",
+  linkHint: "Seleccioná el texto que va a llevar el link",
   openLink: "Abrir enlace",
   saveError: "No se pudo guardar",
   saved: "Guardado",

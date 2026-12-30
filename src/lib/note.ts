@@ -140,6 +140,47 @@ export function toggleMark(
   };
 }
 
+/** La dirección que hay en un texto copiado, si es solo eso. */
+export function pastedUrl(text: string): string | null {
+  const url = text.trim();
+  if (!/^(?:https?:\/\/|www\.)\S+$/i.test(url)) return null;
+  // Un paréntesis o un `<` cortarían el link de Markdown antes de tiempo.
+  return (/^www\./i.test(url) ? `https://${url}` : url)
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29")
+    .replace(/</g, "%3C")
+    .replace(/>/g, "%3E");
+}
+
+/**
+ * Le pone un link al texto seleccionado; si ya tenía uno, cambia la dirección.
+ * Sin `url` deja el cursor donde va, para pegarla. `null` cuando no hay un
+ * texto que linkear: nada, varios renglones, u otra dirección.
+ */
+export function linkText(
+  value: string,
+  start: number,
+  end: number,
+  url: string,
+): NoteEdit | null {
+  while (end > start && /\s/.test(value[end - 1]!)) end--;
+  while (start < end && /\s/.test(value[start]!)) start++;
+  let label = value.slice(start, end);
+  if (!label || label.includes("\n") || pastedUrl(label)) return null;
+
+  const whole = /^\[([^\]]+)\]\([^)\s]*\)$/.exec(label);
+  const rest = /^\]\([^)\s]*\)/.exec(value.slice(end));
+  if (whole) label = whole[1]!;
+  else if (rest && value[start - 1] === "[") {
+    start--;
+    end += rest[0].length;
+  } else label = label.replace(/[[\]]/g, "\\$&");
+
+  const text = `[${label}](${url})`;
+  const caret = start + text.length - (url ? 0 : 1);
+  return { from: start, to: end, text, selectionStart: caret, selectionEnd: caret };
+}
+
 /** Pone o saca la viñeta de cada renglón que toca la selección. */
 export function toggleBullets(value: string, start: number, end: number): NoteEdit {
   const from = value.lastIndexOf("\n", start - 1) + 1;

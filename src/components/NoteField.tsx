@@ -1,8 +1,9 @@
-import { Bold, Italic, List, Pencil } from "lucide-react";
+import { Bold, Italic, Link, List, Pencil } from "lucide-react";
 import {
   useEffect,
   useRef,
   useState,
+  type ClipboardEvent,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -12,7 +13,9 @@ import { labels } from "../labels";
 import { cn } from "../lib/cn";
 import {
   continueList,
+  linkText,
   noteToMarkdown,
+  pastedUrl,
   toggleBullets,
   toggleMark,
   type NoteEdit,
@@ -20,6 +23,7 @@ import {
 import { Markdown } from "./Markdown";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
+import { toast } from "./ui/toaster";
 
 export interface NoteFieldProps {
   value: string;
@@ -53,8 +57,9 @@ function applyEdit(field: HTMLTextAreaElement, edit: NoteEdit) {
 /**
  * Una nota que se lee con formato y se edita como texto.
  *
- * Tocarla abre el campo con su barra (negrita, itálica, lista); al salir vuelve
- * a dibujarse. Se guarda tal cual se escribió: el Markdown es solo la vista.
+ * Tocarla abre el campo con su barra (negrita, itálica, lista, link); al salir
+ * vuelve a dibujarse. Pegar una dirección sobre un texto seleccionado lo linkea.
+ * Se guarda tal cual se escribió: el Markdown es solo la vista.
  */
 export function NoteField({
   value,
@@ -138,6 +143,31 @@ export function NoteField({
     if (el) applyEdit(el, action(el.value, el.selectionStart, el.selectionEnd));
   };
 
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const el = event.currentTarget;
+    const url = pastedUrl(event.clipboardData.getData("text/plain"));
+    const edit = url && linkText(el.value, el.selectionStart, el.selectionEnd, url);
+    if (!edit) return;
+    event.preventDefault();
+    applyEdit(el, edit);
+  };
+
+  const link = async () => {
+    const el = field.current;
+    if (!el) return;
+    const { value: text, selectionStart: start, selectionEnd: end } = el;
+    if (start === end) {
+      toast(labels.linkHint);
+      return;
+    }
+    // Lo copiado se lee con permiso (en el iPhone aparece "Pegar"). Si no lo
+    // hay, o no era una dirección, queda el lugar listo para pegarla.
+    const copied = await navigator.clipboard?.readText?.().catch(() => "");
+    if (field.current !== el || el.value !== text) return;
+    const edit = linkText(text, start, end, pastedUrl(copied ?? "") ?? "");
+    if (edit) applyEdit(el, edit);
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing) return;
     const el = event.currentTarget;
@@ -187,6 +217,7 @@ export function NoteField({
     { label: labels.bold, icon: Bold, run: () => format((t, s, e) => toggleMark(t, s, e, "**")) },
     { label: labels.italic, icon: Italic, run: () => format((t, s, e) => toggleMark(t, s, e, "_")) },
     { label: labels.bulletList, icon: List, run: () => format(toggleBullets) },
+    { label: labels.link, icon: Link, run: link },
   ];
 
   return (
@@ -220,6 +251,7 @@ export function NoteField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
         placeholder={placeholder}
         aria-label={ariaLabel}
         rows={2}
